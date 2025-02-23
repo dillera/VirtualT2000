@@ -101,24 +101,24 @@ emulation speed calculations and throttling.
 #ifdef _WIN32
 double hirestimer(void)
 {
-    static LARGE_INTEGER pcount, pcfreq;
-    static int initflag = 0;
+	static LARGE_INTEGER pcount, pcfreq;
+	static int initflag = 0;
 
-    if (!initflag)
+	if (!initflag)
 	{
-	    QueryPerformanceFrequency(&pcfreq);
-        initflag++;
-    }
+		QueryPerformanceFrequency(&pcfreq);
+		initflag++;
+	}
 
-    QueryPerformanceCounter(&pcount);
-    return (double)pcount.QuadPart / (double)pcfreq.QuadPart;
+	QueryPerformanceCounter(&pcount);
+	return (double)pcount.QuadPart / (double)pcfreq.QuadPart;
 }
 #else
 inline double hirestimer(void)
 {
-    struct timeval tv;
-    gettimeofday(&tv, NULL);
-    return (double)tv.tv_sec + (double)tv.tv_usec / 1000000;
+	struct timeval tv;
+	gettimeofday(&tv, NULL);
+	return (double)tv.tv_sec + (double)tv.tv_usec / 1000000;
 }
 #endif
 
@@ -267,7 +267,7 @@ void update_keys(void)
 					 	(unsigned char) (((gSpecialKeys & MT_TAB) >> 13) | ~(MT_TAB >> 13)) &
 					 	(unsigned char) (((gSpecialKeys & MT_ESC) >> 13) | ~(MT_ESC >> 13)) &
 					 	(unsigned char) (((gSpecialKeys & MT_ENTER) >> 16) | ~(MT_ENTER >> 16));
- 	
+
 			keyscan[7] = (unsigned char) ((gSpecialKeys >> 8) & 0x1F);
 	
 			keyscan[8] = (unsigned char) ((gSpecialKeys & 0x07) | 0xF8) &
@@ -344,8 +344,8 @@ void init_io(void)
 	ioBC = 0;		/* Low byte of 14-bit timer */
 	ioBD = 0;		/* High byte of 14-bit timer */
 	ioD0 = 0;		/* D0-DF io for T200 */
-    gSTROBE = 0;
-    gCLK = 0;
+	gSTROBE = 0;
+	gCLK = 0;
 
 }
 
@@ -374,8 +374,8 @@ void show_remem_mode(void)
 	}
 
 	/* Not in ReMem emulation mode */
-    if (gQuad)
-        return;
+	if (gQuad)
+		return;
 
 	display_map_mode("");
 }
@@ -407,13 +407,13 @@ void out(uchar port, uchar val)
 		case 0x23:
 			break;
 
-        case QUAD_BANK_PORT:
-            if (gModel == MODEL_M100 && gQuad)
-            {
-                /* Set the QUAD RAM bank */
-                set_ram_bank(val & 0x03);
-            }
-            break;
+		case QUAD_BANK_PORT:
+			if (gModel == MODEL_M100 && gQuad)
+			{
+				/* Set the QUAD RAM bank */
+				set_ram_bank(val & 0x03);
+			}
+			break;
 
 		case REMEM_MODE_PORT:		/* ReMem Mode port */
 		case REMEM_SECTOR_PORT:		/* ReMem Sector access port */
@@ -557,19 +557,19 @@ void out(uchar port, uchar val)
 				pd1990ac_clk_pulse(val);
 			}
 
-            /* Check for a CLK condiiton if Video Dock enabled */
-            if (gTDock && gSTROBE)
-            {
-                /* Test for low to high transition on bit 7 */
-                //if ((val & 0x80) && !(ioB9 & 0x80))
-                {
-                    gCLK = 1;
-                }
+			/* Check for a CLK condiiton if Video Dock enabled */
+			if (gTDock && gSTROBE)
+			{
+				/* Test for low to high transition on bit 7 */
+				//if ((val & 0x80) && !(ioB9 & 0x80))
+				{
+					gCLK = 1;
+				}
 
-                /* Test for a high to low transition on bit 7 */
-                if (!(val & 0x80) && (ioB9 & 0x80))
-                    tdock_write((ioB9 >> 1) & 0x3F, (ioB9 & 1 ? 0x80 : 0) | val);
-            }
+				/* Test for a high to low transition on bit 7 */
+				if (!(val & 0x80) && (ioB9 & 0x80))
+					tdock_write((ioB9 >> 1) & 0x3F, (ioB9 & 1 ? 0x80 : 0) | val);
+			}
 
 			ioB9 = val;
 			return;
@@ -758,7 +758,7 @@ void out(uchar port, uchar val)
 					/* Set stop bits */
 					c = val & 0x01 ? 2 : 1;
 					ser_set_stop_bits(c);
-  
+
 					/* Set Parity */
 					if (val & 0x04) 
 						c = 'N';
@@ -828,32 +828,32 @@ void out(uchar port, uchar val)
 					pd1990ac_chip_cmd(ioB9);
 				}
 
-                if ((val & 0x02) && !(ioE8 & 0x02))
-                    gSTROBE = 1;
+				if ((val & 0x02) && !(ioE8 & 0x02))
+					gSTROBE = 1;
 
 				/* Check for data to the printer */
 				if (!(val & 0x02) && (ioE8 & 0x02))
-                {
-                    if (!gCLK)
-                        send_to_lpt(ioB9);
-                    gCLK = 0;
-                    gSTROBE = 0;
-                }
+				{
+					if (!gCLK)
+						send_to_lpt(ioB9);
+					gCLK = 0;
+					gSTROBE = 0;
+				}
 			}
 			else
 			{
 				// T200 Printer port STROBE is on Bit 0, not Bit 1
-                if ((val & 0x01) && !(ioE8 & 0x01))
-                    gSTROBE = 1;
+				if ((val & 0x01) && !(ioE8 & 0x01))
+					gSTROBE = 1;
 
 				/* Check for data to the printer */
 				if (!(val & 0x01) && (ioE8 & 0x01))
-                {
-                    if (!gCLK)
-                        send_to_lpt(ioB9);
-                    gCLK = 0;
-                    gSTROBE = 0;
-                }
+				{
+					if (!gCLK)
+						send_to_lpt(ioB9);
+					gCLK = 0;
+					gSTROBE = 0;
+				}
 			}
 
 			ioE8 = val;
@@ -873,8 +873,8 @@ void out(uchar port, uchar val)
 				{
 					if (lcdbits & (1 << c))
 					{
-                        lcdCycles[c] = cycles;
-                        lcdTime[c] = hirestimer();
+						lcdCycles[c] = cycles;
+						lcdTime[c] = hirestimer();
 
 						/* Save page and column info for later use */
 						lcdpointers[c]=A;
@@ -908,8 +908,8 @@ void out(uchar port, uchar val)
 					if (lcdbits & (1 << c))
 					{
 						int maxPixels = 50;
-                        lcdCycles[c] = cycles;
-                        lcdTime[c] = hirestimer();
+						lcdCycles[c] = cycles;
+						lcdTime[c] = hirestimer();
 						if ((c == 4) || (c == 9))
 							maxPixels = 40;
 
@@ -918,8 +918,8 @@ void out(uchar port, uchar val)
 							/* Save Byte in LCD memory */
 							lcd[c][lcdpointers[c]]=A;
 #if 0
-                            if ((c == 4 || c==9) && lcdpointers[c] >= 40 && lcdpointers[c] < 50)
-                                printf("%d=%02X\n", lcdpointers[c], A);
+							if ((c == 4 || c==9) && lcdpointers[c] >= 40 && lcdpointers[c] < 50)
+								printf("%d=%02X\n", lcdpointers[c], A);
 #endif
 
 							/* Draw the byte on the display */
@@ -1074,10 +1074,10 @@ int inport(uchar port)
 				flags |= clock_serial_out;
 
 			// OR the Printer Not Busy bit
-            if (!gSTROBE)
-                return flags | 0x02;
-            else
-                return flags | tdock_read();
+			if (!gSTROBE)
+				return flags | 0x02;
+			else
+				return flags | tdock_read();
 
 		case 0xB4:	/* 8155 Timer register.  LSB of timer counter */
 		case 0xBC:
@@ -1291,8 +1291,8 @@ int inport(uchar port)
 					/* Get the return data from the LCD memory */
 					int ret = lcd[c][lcdpointers[c]];
 #if 0
-                    if ((c == 4 || c == 9) && lcdpointers[c] >= 40 && lcdpointers[c] < 50)
-                        printf("Read %d:  %02X\n", lcdpointers[c], ret);
+					if ((c == 4 || c == 9) && lcdpointers[c] >= 40 && lcdpointers[c] < 50)
+						printf("Read %d:  %02X\n", lcdpointers[c], ret);
 #endif
 
 					/* Update the pointer only if it isn't fresh */

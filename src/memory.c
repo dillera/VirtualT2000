@@ -143,19 +143,19 @@ unsigned char get_memory8(unsigned short address)
 	{
 		if (gRex && (gRex == REXC))							// modified SA
 		{		
-      		unsigned char ret;
+			unsigned char ret;
 			ret = rexC_read(address);
-     	 	lastreadcounter = readcounter;
-      		return ret;
+			lastreadcounter = readcounter;
+			return ret;
 		}
 		else if (gRex && (gRex != REXC))
 				// REX, REX3, REXS, REX2, REX3
 		{
 			unsigned char ret;		
 			ret = rex_read(address);
-     	 	lastreadcounter = readcounter;
-      		return ret;
-  		}		
+			lastreadcounter = readcounter;
+			return ret;
+		}
 		else			// REMEM	
 		{
 			if (gReMemFlashReady)
@@ -904,11 +904,11 @@ void init_mem(void)
 	/* Set gReMem and gRampac based on preferences */
 	gReMem = (mem_setup.mem_mode == SETUP_MEM_REMEM) || (mem_setup.mem_mode == SETUP_MEM_REMEM_RAMPAC);
 	gRampac = (mem_setup.mem_mode == SETUP_MEM_RAMPAC) || (mem_setup.mem_mode == SETUP_MEM_REMEM_RAMPAC);
-    gRex = (mem_setup.mem_mode == SETUP_MEM_REX || mem_setup.mem_mode == SETUP_MEM_REX_QUAD) ? REX : 
-           (mem_setup.mem_mode == SETUP_MEM_REX2) ? REX2 : 
-           (mem_setup.mem_mode == SETUP_MEM_REXS) ? REXS :
-           (mem_setup.mem_mode == SETUP_MEM_REXC) ? REXC : 0;
-    gQuad = (mem_setup.mem_mode == SETUP_MEM_QUAD || mem_setup.mem_mode == SETUP_MEM_REX_QUAD) ? 1 : 0;
+	gRex = (mem_setup.mem_mode == SETUP_MEM_REX || mem_setup.mem_mode == SETUP_MEM_REX_QUAD) ? REX : 
+	       (mem_setup.mem_mode == SETUP_MEM_REX2) ? REX2 : 
+	       (mem_setup.mem_mode == SETUP_MEM_REXS) ? REXS :
+	       (mem_setup.mem_mode == SETUP_MEM_REXC) ? REXC : 0;
+	gQuad = (mem_setup.mem_mode == SETUP_MEM_QUAD || mem_setup.mem_mode == SETUP_MEM_REX_QUAD) ? 1 : 0;
 
 	if (gRex && (gRex != REXC))
 	{
@@ -937,8 +937,8 @@ void init_mem(void)
 	gRamBank = 0;
 	gRomBank = 0;
 
-    if (gQuad)
-        set_ram_bank(0);
+	if (gQuad)
+		set_ram_bank(0);
 
 	// Initialize ROM size base on current model
 	gRomSize = gModel == MODEL_T200 ? 40960 : 32768;
@@ -946,14 +946,14 @@ void init_mem(void)
 	for (c = 0; c < 65536; c++)
 		gIndex[c] = c >> 10;
 
-    /* Zero out QUAD memory */
-    if (gQuad)
-    {
-        for (c = 0; c < 65536*2; c++)
-            rambanks[c] = 0;
-    }
+	/* Zero out QUAD memory */
+	if (gQuad)
+	{
+		for (c = 0; c < 65536*2; c++)
+			rambanks[c] = 0;
+	}
 
-    
+
 	/* Test if Rex emulation enabled */   
 	if (gRex)
 	{
@@ -995,8 +995,8 @@ void init_mem(void)
 				gRex2Ram[c] = 0;
 		}
 	}
-    
-    
+
+
 	/* Test if ReMem emulation enabled */
 	if (gReMem && !gRex)			// do this if ReMem
 	{
@@ -1471,10 +1471,10 @@ void save_ram(void)
 		get_emulation_path(file, gModel);
 
 		/* Append the RAM filename for Base Memory emulation */
-        if (gModel == MODEL_M100 && gQuad)
-            strcat(file, "QUAD.bin");
-        else
-		    strcat(file, "RAM.bin");
+		if (gModel == MODEL_M100 && gQuad)
+			strcat(file, "QUAD.bin");
+		else
+			strcat(file, "RAM.bin");
 
 		/* Open the RAM file */
 		fd=fopen(file, "wb+");
@@ -1487,13 +1487,13 @@ void save_ram(void)
 			case MODEL_M10:					/* M100 & M102 have single bank */
 			case MODEL_KC85:				// JV
 			case MODEL_M102:
-                if (gQuad)
-                {
-                    set_ram_bank(gRamBank);
-                    fwrite(rambanks, 1, 4*RAMSIZE, fd);
-                }
-                else
-                    fwrite(gBaseMemory+RAMSTART, 1, RAMSIZE, fd);
+				if (gQuad)
+				{
+					set_ram_bank(gRamBank);
+					fwrite(rambanks, 1, 4*RAMSIZE, fd);
+				}
+				else
+					fwrite(gBaseMemory+RAMSTART, 1, RAMSIZE, fd);
 				break;
 
 			case MODEL_T200:
@@ -1627,7 +1627,7 @@ void load_remem_ram(void)
 	if (gModel == MODEL_T200)
 		for (x = 0; x < sizeof(gMsplanROM); x++)
 			gReMemFlash1.pFlash[0x10000 + x] = gMsplanROM[x];
-  (void) (readlen);
+	(void) (readlen);
 }
 
 void reload_sys_rom(void)
@@ -1675,7 +1675,7 @@ void load_rampac_ram(void)
 		/* Close the file */
 		fclose(fd);
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 /*
@@ -1716,7 +1716,7 @@ void load_rex_flash(void)
 		/* Now update the VirtualT version if needed */
 		patch_vt_version(gRexFlash.pFlash, ROMSIZE);
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 /*
@@ -1754,7 +1754,7 @@ void load_rex2_ram(void)
 		/* Close the file */
 		fclose(fd);
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 /*
@@ -1793,7 +1793,7 @@ void load_rexc_ram(void)
 		/* Close the file */
 		fclose(fd);
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 
@@ -1812,11 +1812,11 @@ load_ram:	This routine loads the contens of the RAM in preparation
 */
 void load_ram(void)
 {
-	char			file[256]; 
-    char            sbank[10];
-	FILE			*fd;
-	int				x;
-	int				readlen;
+	char		file[256]; 
+	char            sbank[10];
+	FILE		*fd;
+	int		x;
+	int		readlen;
 
 	/* Check if ReMem emulation enabled or Base Memory emulation */
 	if (gReMem & !gRex )
@@ -1828,7 +1828,7 @@ void load_ram(void)
 		
 	else if (gRex != REXC)
 	{
-        /* Zero the base memory */
+		/* Zero the base memory */
 		for (x = 0; x < 64; x++)
 			gMemory[x] = 0;
 
@@ -1836,13 +1836,13 @@ void load_ram(void)
 		get_emulation_path(file, gModel);
 
 		/* Append the RAM filename */
-        if (gModel == MODEL_M100 && gQuad)
-            strcat(file, "QUAD.bin");
-        else
-        {
-            strcat(file, "RAM.bin");
-            display_map_mode("");
-        }
+		if (gModel == MODEL_M100 && gQuad)
+			strcat(file, "QUAD.bin");
+		else
+		{
+			strcat(file, "RAM.bin");
+			display_map_mode("");
+		}
 
 		/* Open the RAM file */
 		fd = fopen(file, "rb+");
@@ -1856,16 +1856,16 @@ void load_ram(void)
 		case MODEL_M10:					/* M100 & M102 have single bank */
 		case MODEL_KC85:
 		case MODEL_M102:
-            if (gQuad)
-            {
+			if (gQuad)
+			{
 				gRamBank = 0;
-			    readlen = fread(rambanks, 1, RAMSIZE*4, fd);
-                memcpy(&gBaseMemory[RAMSTART], &rambanks[gRamBank*32768], RAMSIZE);
-                sprintf(sbank, "Bank %d", gRamBank+1);
-                display_map_mode(sbank);
-            }
-            else
-                readlen = fread(gBaseMemory+RAMSTART, 1, RAMSIZE, fd);
+				readlen = fread(rambanks, 1, RAMSIZE*4, fd);
+				memcpy(&gBaseMemory[RAMSTART], &rambanks[gRamBank*32768], RAMSIZE);
+				sprintf(sbank, "Bank %d", gRamBank+1);
+				display_map_mode(sbank);
+			}
+			else
+				readlen = fread(gBaseMemory+RAMSTART, 1, RAMSIZE, fd);
 			break;
 
 		case MODEL_T200:
@@ -1949,7 +1949,7 @@ void load_ram(void)
 		load_rexc_ram();
 
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 /*
@@ -2094,7 +2094,7 @@ void load_sys_rom(void)
 
 	/* Copy ROM into system memory */
 	memcpy(gBaseMemory, gSysROM, ROMSIZE);
-  (void) (readlen);
+	(void) (readlen);
 }
 /*
 =============================================================================
@@ -2172,7 +2172,7 @@ void load_opt_rom(void)
 			gRexCRam [0x8000 + c] = gOptROM[c];
 		}
 	}
-  (void) (readlen);
+	(void) (readlen);
 }
 
 /*
@@ -2184,8 +2184,8 @@ set_ram_bank:	This function sets the current RAM bank for Model T200 and
 */
 void set_ram_bank(unsigned char bank)
 {
-    char    sbank[10];
-	int		block;
+	char  sbank[10];
+	int   block;
 
 //	if (!(gReMem && !gRex))
 	if (!gReMem || (gRex && (gRex != REXC)))
@@ -2193,16 +2193,16 @@ void set_ram_bank(unsigned char bank)
 		/* Deal with Non-Remem Banks , excluding case where REXC is installed */  
 		switch (gModel)
 		{
-        case MODEL_M100:    /* Moel 100 QUAD support */
-            if (gQuad)
-            {
-                memcpy(&rambanks[gRamBank*RAMSIZE], &gBaseMemory[RAMSTART], RAMSIZE);
-                gRamBank = bank;
-                memcpy(&gBaseMemory[RAMSTART], &rambanks[gRamBank*RAMSIZE], RAMSIZE);
-                sprintf(sbank, "Bank %d", bank+1);
-                display_map_mode(sbank);
-            }
-            break;
+		case MODEL_M100:    /* Moel 100 QUAD support */
+			if (gQuad)
+			{
+				memcpy(&rambanks[gRamBank*RAMSIZE], &gBaseMemory[RAMSTART], RAMSIZE);
+				gRamBank = bank;
+				memcpy(&gBaseMemory[RAMSTART], &rambanks[gRamBank*RAMSIZE], RAMSIZE);
+				sprintf(sbank, "Bank %d", bank+1);
+				display_map_mode(sbank);
+			}
+			break;
 
 		case MODEL_T200:	/* Model T200 RAM banks */
 		case MODEL_PC8201:	/* NEC Laptop banks */
@@ -2210,7 +2210,7 @@ void set_ram_bank(unsigned char bank)
 			memcpy(&rambanks[gRamBank*RAMSIZE], &gBaseMemory[RAMSTART], RAMSIZE);
 			gRamBank = bank;
 			memcpy(&gBaseMemory[RAMSTART], &rambanks[gRamBank*RAMSIZE], RAMSIZE);
-            break;
+			break;
 		}
 	}
 	else if (gReMem)
@@ -2687,7 +2687,7 @@ void remem_set8(unsigned int address, unsigned char data)
 	int		romBank;		/* The currently mapped romBank within the Map */
 	int		ramBank;		/* The currently mapped ramBank within the Map */
 
- 	/* Calculate which block is being accessed */
+	/* Calculate which block is being accessed */
 	block = gIndex[address];	
 
 	/* Test if ReMem memory block is read-only */

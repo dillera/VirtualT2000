@@ -293,21 +293,21 @@ const char         *asm_code_types[] = {	// List of known C/C++asm types...
 //
 void style_parse(const char *text, char *style, int length) 
 {
-	char	   current; 
-    int	       last;
-    char	   buf[255],
-               *bufptr;
-    const char *temp;
-	int			col = 0;
+	char        current; 
+	int         last;
+	char        buf[255],
+	           *bufptr;
+	const char *temp;
+	int         col = 0;
 
-    for (current = *style, last = 0; length > 0; length --, text ++) 
+	for (current = *style, last = 0; length > 0; length --, text ++) 
 	{
 		if (current == 'A') 
 		{
 			// Check for directives, comments, strings, and keywords...
-      		if (*text == '#') 
+			if (*text == '#') 
 			{
-        		// Set style to directive
+				// Set style to directive
 				current = 'E';
 			} 
 		
@@ -318,7 +318,7 @@ void style_parse(const char *text, char *style, int length)
 					*style++ = 'B';
 
 				if (length == 0) break;
-      		} 
+			}
 
 			else if (strncmp(text, "/*", 2) == 0) 
 			{
@@ -335,21 +335,21 @@ void style_parse(const char *text, char *style, int length)
 				text ++;
 				length --;
 				continue;
-      		} 
+			} 
 
 			else if (*text == '\"') 
 			{
-        		current = 'D';
-      		} 
+				current = 'D';
+			}
 
 			else if (*text == '\'') 
 			{
-        		current = 'H';
-      		} 
+				current = 'H';
+			}
 
 			else if (!last && *text > 0)
 			{
-        		// Might be a keyword...
+				// Might be a keyword...
 				for (temp = text, bufptr = buf; ((*temp > 0) && (isalnum(*temp) || *temp=='_')) && 
 					bufptr < (buf + sizeof(buf) - 1); *bufptr++ = tolower(*temp++));
 				{
@@ -393,65 +393,65 @@ void style_parse(const char *text, char *style, int length)
 				{
 					current = 'I';
 				}
-    		}
- 		} 
+			}
+		}
 		else if (current == 'C' && strncmp(text, "*/", 2) == 0) 
 		{
-   			// Close a C comment... 
-	 		*style++ = current;
-   			*style++ = current;
-    		text ++;
-   			length --;
-    		current = 'A';
-   			continue;
- 		} 
+			// Close a C comment... 
+			*style++ = current;
+			*style++ = current;
+			text ++;
+			length --;
+			current = 'A';
+			continue;
+		} 
 		else if (current == 'D') 
 		{
-   			// Continuing in string...
-   			if (strncmp(text, "\\\"", 2) == 0 || strncmp(text, "\\\'", 2) == 0) 
+			// Continuing in string...
+			if (strncmp(text, "\\\"", 2) == 0 || strncmp(text, "\\\'", 2) == 0) 
 			{
-      			// Quoted end quote...
+				// Quoted end quote...
 				*style++ = current; 
 				*style++ = current;
 				text ++;
 				length --;
 				continue;
-   			} 
+			} 
 			else if (*text == '\"'/* || *text == '\''*/) 
 			{
-       			// End quote...
+				// End quote...
 				*style++ = current;
 				current = 'A';
 				continue;
-   			}
- 		} 
+			}
+		} 
 		else if (current == 'H') 
 		{
-   			// Continuing in char...
-   			if (strncmp(text, "\\\'", 2) == 0)
+			// Continuing in char...
+			if (strncmp(text, "\\\'", 2) == 0)
 			{
-      			// Quoted end quote...
+				// Quoted end quote...
 				*style++ = current; 
 				*style++ = current;
 				text ++;
 				length --;
 				continue;
-   			}
+			}
 			else if (*text == '\'')
 			{
-     			// End quote...
+				// End quote...
 				*style++ = current;
 				current = 'A';
 				continue;
-   			}
-   		}
+			}
+		}
 		else if (current == 'I')
 		{
 			// Continuing in label...
 			col++;
 			if ((*text == ':') || (*text == ' ') || (*text == '\t'))
 			{
-     			// End label...
+				// End label...
 				*style++ = current;
 				current = 'A';
 				last = 0;
@@ -461,43 +461,43 @@ void style_parse(const char *text, char *style, int length)
 			continue;
 		}
 
-   		// Copy style info...
-   		if (current == 'A' && (*text == '{' || *text == '}'))
+		// Copy style info...
+		if (current == 'A' && (*text == '{' || *text == '}'))
 			*style++ = 'G';
-   		else if(current == 'E' && strncmp(text, "/*", 2) == 0)
-   		{
-   			*style++ = 'C';      			
+		else if(current == 'E' && strncmp(text, "/*", 2) == 0)
+		{
+			*style++ = 'C';      			
 			current = 'C';
-   		}
-   		else if(current == 'E' && strncmp(text, "//", 2) == 0)
-   		{
-   			*style++ = 'B';      			
+		}
+		else if(current == 'E' && strncmp(text, "//", 2) == 0)
+		{
+			*style++ = 'B';      			
 			current = 'B';
-   		}
-   		else if((current == 'E') && (text[0] == ';'))
-   		{
-   			*style++ = 'B';      			
+		}
+		else if((current == 'E') && (text[0] == ';'))
+		{
+			*style++ = 'B';      			
 			current = 'B';
-   		}
-   		else *style++ = current;
+		}
+		else *style++ = current;
 
-   		last = (*text > 0) && (isalnum(*text) ||  *text == '_');
+		last = (*text > 0) && (isalnum(*text) ||  *text == '_');
 		if (*text != 0x0a)
 			col++;
 
-   		if (*text == '\n') 
+		if (*text == '\n') 
 		{
-     		// Reset column and possibly reset the style
+			// Reset column and possibly reset the style
 			if (current != 'D' && current != 'C')
 				current = 'A';
 			col = 0;
-   		}
+		}
 	} //for
 }
 
 int compare_keywords(const void *a, const void *b) 
 {
-  return (strcmp(*((const char **)a), *((const char **)b)));
+	return (strcmp(*((const char **)a), *((const char **)b)));
 }
 
 
@@ -508,23 +508,23 @@ style_init() - Initialize the style buffer...
 */
 void style_init(HighlightCtrl_t *pHlCtrl) 
 {
-  char *style = new char[pHlCtrl->textbuf->length() + 1];
-  char *text = pHlCtrl->textbuf->text();
-  
+	char *style = new char[pHlCtrl->textbuf->length() + 1];
+	char *text = pHlCtrl->textbuf->text();
 
-  memset(style, 'A', pHlCtrl->textbuf->length());
-  style[pHlCtrl->textbuf->length()] = '\0';
 
-  if (!pHlCtrl->stylebuf) 
-	  pHlCtrl->stylebuf = new My_Text_Buffer(pHlCtrl->textbuf->length());
+	memset(style, 'A', pHlCtrl->textbuf->length());
+	style[pHlCtrl->textbuf->length()] = '\0';
 
-  if (pHlCtrl->cppfile) 
-	  style_parse(text, style, pHlCtrl->textbuf->length());
+	if (!pHlCtrl->stylebuf) 
+		pHlCtrl->stylebuf = new My_Text_Buffer(pHlCtrl->textbuf->length());
 
-  pHlCtrl->stylebuf->text(style);
-  pHlCtrl->stylebuf->canUndo(0);
-  delete[] style;
-  free(text);
+	if (pHlCtrl->cppfile) 
+		style_parse(text, style, pHlCtrl->textbuf->length());
+
+	pHlCtrl->stylebuf->text(style);
+	pHlCtrl->stylebuf->canUndo(0);
+	delete[] style;
+	free(text);
 }
 
 
@@ -544,12 +544,12 @@ style_update() - Update the style buffer...
 ==========================================================================
 */
 void
-style_update(	int        pos,		// I - Position of update
-             	int        nInserted,	// I - Number of inserted chars
-	     		int        nDeleted,	// I - Number of deleted chars
-             	int        /*nRestyled*/,	// I - Number of restyled chars
-	     		const char * /*deletedText*/,// I - Text that was deleted
-             	void       *cbArg) 
+style_update(int        pos,		// I - Position of update
+             int        nInserted,	// I - Number of inserted chars
+             int        nDeleted,	// I - Number of deleted chars
+             int        /*nRestyled*/,	// I - Number of restyled chars
+             const char * /*deletedText*/,// I - Text that was deleted
+             void       *cbArg)
 {
 	int		start,				// Start of text
 			end;				// End of text
@@ -563,9 +563,9 @@ style_update(	int        pos,		// I - Position of update
 
 	pHlCtrl = (HighlightCtrl_t *) cbArg;
 
-    /* Test if highlight disabled for this buffer */
-    if (pHlCtrl->stylebuf == NULL)
-        return;
+	/* Test if highlight disabled for this buffer */
+	if (pHlCtrl->stylebuf == NULL)
+		return;
 
 	// If this is just a selection change, just unselect the style buffer...
 	if (nInserted == 0 && nDeleted == 0) 
@@ -577,19 +577,19 @@ style_update(	int        pos,		// I - Position of update
 	// Track changes in the text buffer...
 	if (nInserted > 0) 
 	{
-	    // Insert characters into the style buffer...
-	    style = (char*) malloc(nInserted + 1);
-	    memset(style, 'A', nInserted);
-	    style[nInserted] = '\0'; 
+		// Insert characters into the style buffer...
+		style = (char*) malloc(nInserted + 1);
+		memset(style, 'A', nInserted);
+		style[nInserted] = '\0'; 
 
-	    pHlCtrl->stylebuf->replace(pos, pos + nDeleted, style);
-	    free(style);
+		pHlCtrl->stylebuf->replace(pos, pos + nDeleted, style);
+		free(style);
 	} 
 	else 
 	{
-	    // Just delete characters in the style buffer...
-	    pHlCtrl->stylebuf->remove(pos, pos + nDeleted);
-	    if(pos < 2) 
+		// Just delete characters in the style buffer...
+		pHlCtrl->stylebuf->remove(pos, pos + nDeleted);
+		if(pos < 2) 
 			style_init(pHlCtrl);
 	}
 
@@ -612,20 +612,20 @@ style_update(	int        pos,		// I - Position of update
 	pHlCtrl->stylebuf->replace(start, end, style);
 	pHlCtrl->te->redisplay_range(start, end);
 
-    // The last character on the line changed styles, so reparse the
-    // remainder of the buffer...
-    free(text);
-    free(style);
+	// The last character on the line changed styles, so reparse the
+	// remainder of the buffer...
+	free(text);
+	free(style);
 
-    start = 0;
-    end   = pHlCtrl->textbuf->length();
-    text  = pHlCtrl->textbuf->text_range(start, end);
-    style = pHlCtrl->stylebuf->text_range(start, end);
+	start = 0;
+	end   = pHlCtrl->textbuf->length();
+	text  = pHlCtrl->textbuf->text_range(start, end);
+	style = pHlCtrl->stylebuf->text_range(start, end);
 
-    style_parse(text, style, end - start);
-    
-    pHlCtrl->stylebuf->replace(start, end, style);
-    
+	style_parse(text, style, end - start);
+
+	pHlCtrl->stylebuf->replace(start, end, style);
+
 	pHlCtrl->te->redraw();
 
 	free(text);

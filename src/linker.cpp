@@ -64,7 +64,7 @@ VTLinker::VTLinker()
 	m_TotalDataSpace = 0;
 	m_EntryAddress = 0;
 	m_StartAddress = 0;
-    m_LinkDone = FALSE;
+	m_LinkDone = FALSE;
 	m_LinkScriptRaw = FALSE;
 	
 	// Clear out the Segment assignement map
@@ -84,7 +84,7 @@ regions defined in the linker script.
 ============================================================================
 */
 CLinkRgn::CLinkRgn(int type, MString& name, int startAddr, int endAddr, int prot, 
-				   const char* pAtEndName, int atend)
+                   const char* pAtEndName, int atend)
 {
 	m_Type = type; 
 	m_Name = name; 
@@ -218,7 +218,7 @@ void VTLinker::ResetContent(void)
 	MStringArray*	pStrArray;
 	CObjSymFile*	pObjSymFile;
 	POSITION		pos;
-    int             x;
+	int             x;
 
 	// Loop through each segment
 	pos = m_ObjFiles.GetStartPosition();
@@ -289,25 +289,25 @@ void VTLinker::ResetContent(void)
 	m_FileIndex = -1;
 	m_ObjDirs.RemoveAll();
 
-    // Delete all entries in the Prelink script
-    for (x = 0; x < m_PrelinkScript.m_Script.GetSize(); x++)
-    {
-        CScriptCmd *pCmd = (CScriptCmd *) m_PrelinkScript.m_Script[x];
-        delete pCmd;
-    }
-    m_PrelinkScript.m_Script.RemoveAll();
+	// Delete all entries in the Prelink script
+	for (x = 0; x < m_PrelinkScript.m_Script.GetSize(); x++)
+	{
+		CScriptCmd *pCmd = (CScriptCmd *) m_PrelinkScript.m_Script[x];
+		delete pCmd;
+	}
+	m_PrelinkScript.m_Script.RemoveAll();
 
-    // Delete all entries in the Postlink script
-    for (x = 0; x < m_PostlinkScript.m_Script.GetSize(); x++)
-    {
-        CScriptCmd *pCmd = (CScriptCmd *) m_PostlinkScript.m_Script[x];
-        delete pCmd;
-    }
-    m_PostlinkScript.m_Script.RemoveAll();
+	// Delete all entries in the Postlink script
+	for (x = 0; x < m_PostlinkScript.m_Script.GetSize(); x++)
+	{
+		CScriptCmd *pCmd = (CScriptCmd *) m_PostlinkScript.m_Script[x];
+		delete pCmd;
+	}
+	m_PostlinkScript.m_Script.RemoveAll();
 
-    // Delete all entries in the m_Defines map
+	// Delete all entries in the m_Defines map
 	pos = m_Defines.GetStartPosition();
-    CDefine* pDefine;
+	CDefine* pDefine;
 	while (pos != NULL)
 	{
 		m_Defines.GetNextAssoc(pos, key, (VTObject *&) pDefine);
@@ -317,9 +317,9 @@ void VTLinker::ResetContent(void)
 	
 	m_ProgSections.RemoveAll();
 
-    // Reset the AddrLines array
-    for (x = 0; x < 65536; x++)
-        m_AddrLines.a[x].pObjFile = NULL;
+	// Reset the AddrLines array
+	for (x = 0; x < 65536; x++)
+		m_AddrLines.a[x].pObjFile = NULL;
 
 	// Assign active assembly pointers
 	m_Hex = FALSE;
@@ -466,12 +466,12 @@ void VTLinker::ProcessArgs(MString &str, const char *pDelim)
 				m_LinkerScript = pTok + 1;
 			}
 
-            // Test for OptROM Bytes
-            else if (*pTok == 'b')
-            {
-                // Get pointer to next token
-                pTok = strtok(NULL, pDelim);
-            }
+			// Test for OptROM Bytes
+			else if (*pTok == 'b')
+			{
+				// Get pointer to next token
+				pTok = strtok(NULL, pDelim);
+			}
 		}
 		else
 		{
@@ -631,8 +631,8 @@ void VTLinker::ProcScriptField2(const char *pStr, int lineNo, MString &segname)
 			m_Errors.Add(err);
 			m_Command = LKR_CMD_ERROR;
 		}
-        else
-            m_LinkScriptRaw = TRUE;
+		else
+			m_LinkScriptRaw = TRUE;
 	}
 }
 
@@ -656,38 +656,38 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 	int					stack[10];
 	int					slevel = 1;
 	int					address, x, i;
-    char    			op, unwindto;
-    char    			*token, *pStr;
+	char    			op, unwindto;
+	char    			*token, *pStr;
 	SimpleEqOperator_t	eq[20];
 	SimpleEqOperator_t	build[20];
 	CLinkRgn			*pLinkRgn;
-    CDefine             *pDefine;
+	CDefine             *pDefine;
 	MString 			err;
-    char                temp[256];
+	char                temp[256];
 	int					eqsize = 0;
 	int					buildidx = 0;
-    int                 value, found;
+	int                 value, found;
 
-    strncpy(temp, pEq, sizeof(temp));
-    pStr = temp;
-    token = pStr;
+	strncpy(temp, pEq, sizeof(temp));
+	pStr = temp;
+	token = pStr;
 
-    while (*pStr == ' ')
-        pStr++;
-    if (asHex)
-    {
-        if (*pStr == '$')
-            *asHex = 1;
-        else
-            *asHex = 0;
-    }
+	while (*pStr == ' ')
+		pStr++;
+	if (asHex)
+	{
+		if (*pStr == '$')
+			*asHex = 1;
+		else
+			*asHex = 0;
+	}
 
 	for (x = 0; x < len; )
 	{
 		// Find end of next token
 		while (*pStr != '+' && *pStr != '-' && *pStr != '*' && *pStr != '/' && *pStr != 0 &&
-				*pStr != '(' && *pStr != ')' && *pStr != '=' && *pStr != '>' && *pStr != '<' &&
-                *pStr != '|' && *pStr != '&' && *pStr != '!' && *pStr != ' ')
+		       *pStr != '(' && *pStr != ')' && *pStr != '=' && *pStr != '>' && *pStr != '<' &&
+		       *pStr != '|' && *pStr != '&' && *pStr != '!' && *pStr != ' ')
 		{
 			pStr++;
 			x++;
@@ -712,10 +712,10 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 
 		switch (op)
 		{
-            case ' ':
-                op = SIMPLE_EQ_NOADD;
-                unwindto = SIMPLE_EQ_NOADD;
-                break;
+			case ' ':
+				op = SIMPLE_EQ_NOADD;
+				unwindto = SIMPLE_EQ_NOADD;
+				break;
 
 			case '+': 
 				op= SIMPLE_EQ_ADD;
@@ -737,81 +737,81 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 				break;
 
 			case '(': 
-                op = SIMPLE_EQ_PAREN;
+				op = SIMPLE_EQ_PAREN;
 				build[buildidx++].op = SIMPLE_EQ_PAREN; 
-                unwindto = 99;
+				unwindto = 99;
 				break;
 
 			case ')':
-                op = SIMPLE_EQ_NOADD;
+				op = SIMPLE_EQ_NOADD;
 				unwindto = SIMPLE_EQ_PAREN;
 				break;
 
 			case '|':
-                if (*(pStr+1) != '|')
-                {
+				if (*(pStr+1) != '|')
+				{
 					err.Format("Error in line %d(%s):  Bitwise OR not supported", lineNo,
 						(const char *) m_LinkerScript);
 					m_Errors.Add(err);
 					return 0;
-                }
+				}
 				pStr++;
-                op = SIMPLE_EQ_LOGOR;
+				op = SIMPLE_EQ_LOGOR;
 				unwindto = SIMPLE_EQ_LOGOR;
 				break;
 
 			case '&':
-                if (*(pStr+1) != '&')
-                {
+				if (*(pStr+1) != '&')
+				{
 					err.Format("Error in line %d(%s):  Bitwise AND not supported", lineNo,
 						(const char *) m_LinkerScript);
 					m_Errors.Add(err);
 					return 0;
-                }
+				}
 				pStr++;
-                op = SIMPLE_EQ_LOGAND;
+				op = SIMPLE_EQ_LOGAND;
 				unwindto = SIMPLE_EQ_LOGOR;
 				break;
 
-            case '=':
-                if (*(pStr+1) == '=')
-                {
-                    // Skip the 2nd = so "==" and "=" are the same
-                    pStr++;
-                }
-                op = SIMPLE_EQ_EQUAL;
-                unwindto = SIMPLE_EQ_EQUAL;
-                break;
+			case '=':
+				if (*(pStr+1) == '=')
+				{
+					// Skip the 2nd = so "==" and "=" are the same
+					pStr++;
+				}
+				op = SIMPLE_EQ_EQUAL;
+				unwindto = SIMPLE_EQ_EQUAL;
+				break;
 
-            case '<':
-                if (*(pStr+1) == '=')
-                {
-                    // Skip the '<' 
-                    pStr++;
-                    op = SIMPLE_EQ_LTE;
-                }
-                else
-                    op = SIMPLE_EQ_LT;
-                break;
-                unwindto = SIMPLE_EQ_LT;
+			case '<':
+				if (*(pStr+1) == '=')
+				{
+					// Skip the '<' 
+					pStr++;
+					op = SIMPLE_EQ_LTE;
+				}
+				else
+					op = SIMPLE_EQ_LT;
+				break;
+				unwindto = SIMPLE_EQ_LT;
 
-            case '>':
-                if (*(pStr+1) == '=')
-                {
-                    // Skip the '>' 
-                    pStr++;
-                    op = SIMPLE_EQ_GTE;
-                }
-                else
-                    op = SIMPLE_EQ_GT;
-                break;
-                unwindto = SIMPLE_EQ_LT;
+			case '>':
+				if (*(pStr+1) == '=')
+				{
+					// Skip the '>' 
+					pStr++;
+					op = SIMPLE_EQ_GTE;
+				}
+				else
+					op = SIMPLE_EQ_GT;
+				break;
+				unwindto = SIMPLE_EQ_LT;
 
 			case '!':
 				if (*(pStr+1) == '=')
 				{
-                    // Skip the '=' 
-                    pStr++;
+					// Skip the '=' 
+					pStr++;
 					op = SIMPLE_EQ_NOTEQUAL;
 					unwindto = SIMPLE_EQ_EQUAL;
 				}
@@ -822,9 +822,9 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 				}
 				break;
 
-            default:
-                op = SIMPLE_EQ_NOADD;
-                break;
+			default:
+				op = SIMPLE_EQ_NOADD;
+				break;
 		}
 
 		// Unwind the build stack
@@ -856,10 +856,10 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 			buildidx--;
 		}
 
-        if (op != SIMPLE_EQ_NOADD)
-        {
-            build[buildidx++].op = op;
-        }
+		if (op != SIMPLE_EQ_NOADD)
+		{
+			build[buildidx++].op = op;
+		}
 
 		x++;
 		token = ++pStr;
@@ -907,16 +907,16 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 				else
 					stack[slevel++] = 0;
 			}
-            else if (m_Defines.Lookup(token, (VTObject *&) pDefine))
-            {
-                // It is a define, evaluate it
-                value = EvaluateStringEquation((const char *) pDefine->m_Value, lineNo);
+			else if (m_Defines.Lookup(token, (VTObject *&) pDefine))
+			{
+				// It is a define, evaluate it
+				value = EvaluateStringEquation((const char *) pDefine->m_Value, lineNo);
 				stack[slevel++] = value;
-            }
+			}
 			else
 			{
 				// Test for Hex conversion
-                int tokenlen = strlen(token);
+				int tokenlen = strlen(token);
 				if (*token == '$')
 				{
 					hex = 1;	// Indicate HEX conversion
@@ -934,7 +934,7 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 				}
 
 				// Validate it is a value
-                tokenlen = strlen(token);
+				tokenlen = strlen(token);
 				for (i = 0; i < tokenlen; i++)
 				{
 					if (token[i] < '0' || token[i] > '9')
@@ -1069,22 +1069,22 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 				stack[slevel++] = value;
 				break;
 			}
-            else
-            {
+			else
+			{
 				MString err;
 				// Error condition in equation!  Something like "/3" was specified
 				err.Format("Error in line %d(%s):  Unknown symbol '%s'", lineNo,
 					(const char *) m_LinkerScript, token);
 				m_Errors.Add(err);
-                return 0;
-            }
+				return 0;
+			}
 
 			break;
 		}
 
 		if (slevel <= 1)
 		{
-            MString err;
+			MString err;
 			// Error condition in equation!  Something like "/3" was specified
 			err.Format("Error in line %d(%s):  Malformed equation", lineNo,
 				(const char *) m_LinkerScript);
@@ -1139,16 +1139,16 @@ void VTLinker::ProcScriptField3(char *pStr, int lineNo, int& startAddr,
 				}
 			}
 			else
-            {
+			{
 				startAddr = EvaluateStringEquation(pStr + 6, lineNo);
-                if (startAddr > 65535)
-                {
-                    err.Format("Error in line %d(%s):  START address too large", lineNo,
-                        (const char *) m_LinkerScript);
-                    m_Errors.Add(err);
-                    m_Command = LKR_CMD_ERROR;
-                }
-            }
+				if (startAddr > 65535)
+				{
+					err.Format("Error in line %d(%s):  START address too large", lineNo,
+					    (const char *) m_LinkerScript);
+					m_Errors.Add(err);
+					m_Command = LKR_CMD_ERROR;
+				}
+			}
 		}
 		else
 		{
@@ -1206,15 +1206,15 @@ void VTLinker::ProcScriptField4(const char *pStr, int lineNo, int& endAddr)
 		if (strncmp(pStr, "END=", 4) == 0)
 		{
 			endAddr = EvaluateStringEquation(pStr + 4, lineNo);
-            if (endAddr > 65535)
-            {
-                err.Format("Error in line %d(%s):  END address too large", lineNo,
-                    (const char *) m_LinkerScript);
-                m_Errors.Add(err);
-                m_Command = LKR_CMD_ERROR;
-            }
-            else
-                m_Command |= LKR_CMD_CD_DONE;
+			if (endAddr > 65535)
+			{
+				err.Format("Error in line %d(%s):  END address too large", lineNo,
+				    (const char *) m_LinkerScript);
+				m_Errors.Add(err);
+				m_Command = LKR_CMD_ERROR;
+			}
+			else
+				m_Command |= LKR_CMD_CD_DONE;
 		}
 		else
 		{
@@ -1448,8 +1448,8 @@ void VTLinker::NewLinkRegion(int type, int lineNo, int startAddr,
 				err.Format("Error in line %d(%s):  Linker script address ranges cannot overlap",
 					lineNo, (const char *) m_LinkerScript);
 				m_Errors.Add(err);
-                err.Format("    Range %X-%X  and    %X-%X\n", pThisRange->startAddr, pThisRange->endAddr,
-                        startAddr, endAddr);
+				err.Format("    Range %X-%X  and    %X-%X\n", pThisRange->startAddr, pThisRange->endAddr,
+				    startAddr, endAddr);
 				m_Errors.Add(err);
 				m_Command = LKR_CMD_ERROR;
 				return;
@@ -1550,14 +1550,14 @@ Process a Linker Sub Script
 */
 void VTLinker::ProcessScript(CLinkScript *pScript, int singleStep)
 {
-    MString     msg;
-    int         x, count, value, index;
-    CScriptCmd  *pCmd;
+	MString     msg;
+	int         x, count, value, index;
+	CScriptCmd  *pCmd;
 	CDefine  	*pDefine;
-    MString     name, val;
+	MString     name, val;
 
 	count = pScript->m_Script.GetSize();
-    for (x = singleStep ? pScript->m_executeIdx++ : 0; x < count; x++)
+	for (x = singleStep ? pScript->m_executeIdx++ : 0; x < count; x++)
 	{
 		pCmd = (CScriptCmd *) pScript->m_Script[x];
 
@@ -1774,10 +1774,10 @@ void VTLinker::ParseSubScript(char *pStr, int lineNo, CLinkScript* pScript)
 		return;
 	}
 
-    while (*pStr == ' ' || *pStr == '\t')
-        pStr++;
-    if (*pStr == ';')
-        return;
+	while (*pStr == ' ' || *pStr == '\t')
+		pStr++;
+	if (*pStr == ';')
+		return;
 
 	// Parse command from the rest of the line
 	token = strtok(pStr, " \t\n\r");
@@ -1798,9 +1798,10 @@ void VTLinker::ParseSubScript(char *pStr, int lineNo, CLinkScript* pScript)
 			return;
 		}
 	}
-    else
-        while (*arg == ' ' || *arg == '\t')
-            arg++;
+	else {
+		while (*arg == ' ' || *arg == '\t')
+			arg++;
+	}
 	sArg = arg;
 	sArg.Trim();
 
@@ -1820,42 +1821,42 @@ void VTLinker::ParseSubScript(char *pStr, int lineNo, CLinkScript* pScript)
 		pCmd->m_ID = SCR_CMD_IF;
 	}
 
-    // Test for "#else"
-    else if (cmd == "#else")
-    {
+	// Test for "#else"
+	else if (cmd == "#else")
+	{
 		pCmd->m_ID = SCR_CMD_ELSE;
-    }
+	}
 
-    // Test for "#elsif"
-    else if (cmd == "#elseif" || cmd == "#elsif")
-    {
+	// Test for "#elsif"
+	else if (cmd == "#elseif" || cmd == "#elsif")
+	{
 		pCmd->m_ID = SCR_CMD_ELSIF;
-    }
+	}
 
-    // Test for "#endif"
-    else if (cmd == "#endif")
-    {
+	// Test for "#endif"
+	else if (cmd == "#endif")
+	{
 		pCmd->m_ID = SCR_CMD_ENDIF;
-    }
+	}
 
 	// Test for #define
 	else if (cmd == "#define")
 	{
-        // Validate there is an identifier and an argument
-        while (*arg != ' ' && *arg != '\t' && *arg != '\0')
-            arg++;
-        token = arg;
-        while (*token == ' ' || *token == '\t')
-            token++;
-        if ((*arg != ' ' && *arg != '\t') || *token == '\0')
-        {
-            // Error, only 1 argument given
+		// Validate there is an identifier and an argument
+		while (*arg != ' ' && *arg != '\t' && *arg != '\0')
+			arg++;
+		token = arg;
+		while (*token == ' ' || *token == '\t')
+			token++;
+		if ((*arg != ' ' && *arg != '\t') || *token == '\0')
+		{
+			// Error, only 1 argument given
 			err.Format("Error in line %d(%s):  Expecting argument to %s", lineNo,
 				(const char *) m_LinkerScript, (const char *) sArg);
 			m_Errors.Add(err);
 			delete pCmd;
 			return;
-        }
+		}
 		pCmd->m_ID = SCR_CMD_DEFINE;
 	}
 
@@ -1865,15 +1866,15 @@ void VTLinker::ParseSubScript(char *pStr, int lineNo, CLinkScript* pScript)
 		pCmd->m_ID = SCR_CMD_ECHO;
 	}
 
-    // Unknown linker script command!
-    else
-    {
-        err.Format("Error in line %d(%s):  Unkown linker script command %s", lineNo,
-            (const char *) m_LinkerScript, token);
-        m_Errors.Add(err);
+	// Unknown linker script command!
+	else
+	{
+		err.Format("Error in line %d(%s):  Unkown linker script command %s", lineNo,
+		    (const char *) m_LinkerScript, token);
+		m_Errors.Add(err);
 		delete pCmd;
-        return;
-    }
+		return;
+	}
 
 	// Add the command to the script
 	pCmd->m_CmdArg = sArg;
@@ -1898,7 +1899,7 @@ int VTLinker::ReadLinkerScript()
 	char			*pRead, *pTok;
 	int				field, startAddr, endAddr, prot, atend;
 	char			*pSectName;
-    CLinkScript     readScript;
+	CLinkScript     readScript;
 
 	// Test if linker script was supplied
 	if (m_LinkerScript.GetLength() == 0)
@@ -1929,7 +1930,7 @@ int VTLinker::ReadLinkerScript()
 	}
 
 	// The linker script file is open.  Read lines and process each
-    // Read lines from the input file and locate them 
+	// Read lines from the input file and locate them 
 	m_Command = LKR_CMD_NONE;
 	lineNo = 0;
 	field = 0;
@@ -1949,16 +1950,16 @@ int VTLinker::ReadLinkerScript()
 		if (lineBuf[0] == ';')
 			continue;
 
-        if (lineBuf[0] == '#')
-        {
-            // Process #if / #else / #endif directives at the root level
-            ParseSubScript(lineBuf, lineNo, &readScript);
-            ProcessScript(&readScript, TRUE);
-            continue;
-        }
+		if (lineBuf[0] == '#')
+		{
+			// Process #if / #else / #endif directives at the root level
+			ParseSubScript(lineBuf, lineNo, &readScript);
+			ProcessScript(&readScript, TRUE);
+			continue;
+		}
 
-        if (readScript.m_execute == FALSE)
-            continue;
+		if (readScript.m_execute == FALSE)
+			continue;
 
 		// If we are not in RAW mode, then tokenized.  RAW mode is used
 		// by the PRELINK and POSTLINK commands.
@@ -2046,11 +2047,11 @@ int VTLinker::ReadLinkerScript()
 			// Must be a PRELINK or POSTLINK command.  Send RAW strings
 			// to the ParseScript routine.
 			if (m_Command == LKR_CMD_PRELINK)
-            {
+			{
 				ParseSubScript(lineBuf, lineNo, &m_PrelinkScript);
-                if (m_Command  == LKR_CMD_COMPLETE)
-                    ProcessScript(&m_PrelinkScript);
-            }
+				if (m_Command  == LKR_CMD_COMPLETE)
+					ProcessScript(&m_PrelinkScript);
+			}
 			else
 				ParseSubScript(lineBuf, lineNo, &m_PostlinkScript);
 		}
@@ -2201,16 +2202,16 @@ int VTLinker::ReadSectionData(FILE* fd, CObjFile* pObjFile,
 	CObjFileSection* pFileSection)
 {
 	unsigned int		bytes = 0;
-    int					count, c, size, idx;
+	int					count, c, size, idx;
 	MString				err, sourcefile;
 	Elf32_Shdr*			pHdr = &pFileSection->m_ElfHeader;
 	Elf32_Sym*			pSym;
 	Elf32_Rel*			pRel;
 	Elf32_LinkEq		eqent;
-    Elf32_Half          namelen;
+	Elf32_Half          namelen;
 	CObjSymFile*		pSymFile;
 	CLinkerEquation*	pEq;
-    char            	eqdata[2048];
+	char            	eqdata[2048];
 
 	if (pHdr->sh_offset != 0)
 		fseek(fd, pHdr->sh_offset, SEEK_SET);
@@ -2426,7 +2427,7 @@ int VTLinker::ReadSectionData(FILE* fd, CObjFile* pObjFile,
 			pEq->m_Address = eqent.st_addr;
 			pEq->m_Size = (unsigned char) eqent.st_size;
 			pEq->m_Line = eqent.st_line;
-            pEq->m_Sourcefile = sourcefile;
+			pEq->m_Sourcefile = sourcefile;
 
 			// Build the equation from the data
 			count = eqent.st_num;
@@ -2508,8 +2509,8 @@ int VTLinker::AssignSectionNames()
 			if (*pName != '\0')
 				pFileSection->m_Name = pName;
 
-            if (pFileSection->m_ElfHeader.sh_type == SHT_PROGBITS)
-                m_ProgSections.Add(pFileSection);
+			if (pFileSection->m_ElfHeader.sh_type == SHT_PROGBITS)
+				m_ProgSections.Add(pFileSection);
 		}
 	}
 
@@ -2632,7 +2633,7 @@ This function locates a specific named segment into a named region.
 ============================================================================
 */
 int VTLinker::LocateSegmentIntoRegion(MString& region, CObjFileSection* pFileSection, 
-									  bool atEnd)
+                                      bool atEnd)
 {
 	CLinkRgn*			pLinkRgn;
 	MString				err;
@@ -3127,7 +3128,7 @@ CObjFileSection* VTLinker::FindRelSection(CObjFile* pObjFile, Elf32_Rel* pRel)
 		if (pFileSect->m_ElfHeader.sh_offset <= pRel->r_offset)
 		{
 			// Validate the section type
-            type = ELF32_R_TYPE(pRel->r_info); 
+			type = ELF32_R_TYPE(pRel->r_info); 
 			if ((type == SR_ADDR_XLATE || type == SR_8BIT || type == SR_24BIT) &&
 				(pFileSect->m_ElfHeader.sh_type != SHT_PROGBITS))
 					continue;
@@ -3208,11 +3209,11 @@ int VTLinker::ResolveLocals()
 							pRelSect->m_pProgBytes[offset + 1] = addr >> 8;
 
 						// Save the relative update info for listing back annotation
-                        offset += pRelSect->m_LocateAddr;
-                        m_AddrLines.a[offset].pObjFile = pObjFile;
-                        m_AddrLines.a[offset].line = 0; 
-                        m_AddrLines.a[offset].fdPos = -1;
-                        m_AddrLines.a[offset].value = addr & 0xFF;
+						offset += pRelSect->m_LocateAddr;
+						m_AddrLines.a[offset].pObjFile = pObjFile;
+						m_AddrLines.a[offset].line = 0; 
+						m_AddrLines.a[offset].fdPos = -1;
+						m_AddrLines.a[offset].value = addr & 0xFF;
 						if (type != SR_8BIT)
 						{
 							m_AddrLines.a[offset+1].pObjFile = pObjFile;
@@ -3425,7 +3426,7 @@ int VTLinker::Evaluate(class CRpnEquation* eq, double* value,
 				// Get the symbol value
 				unsigned short value = (unsigned short) pSymFile->m_pSym->st_value;
 				if (pSymSect->m_Type != ASEG && ELF32_ST_TYPE(pSymFile->m_pSym->st_info)
-                            != STT_EQUATE)
+				    != STT_EQUATE)
 					value +=(unsigned short) pSymSect->m_LocateAddr;
 
 				// Add the value to the stack
@@ -3631,7 +3632,7 @@ int VTLinker::ResolveEquations()
 	CObjFileSection*	pFileSect;
 	int					sect, sectCount, c, eqCount;
 	MString				err, errVar, filename;
-    double              value;
+	double              value;
 
 	// Exit if error has occurred
 	if (m_Errors.GetSize() != 0)
@@ -3659,7 +3660,7 @@ int VTLinker::ResolveEquations()
 			{
 				// Process this equation item
 				CLinkerEquation* pEq = (CLinkerEquation *) pFileSect->m_Equations[c];
-                CObjFileSection* pObjSect = (CObjFileSection *) pObjFile->m_FileSections[pEq->m_Segment];
+				CObjFileSection* pObjSect = (CObjFileSection *) pObjFile->m_FileSections[pEq->m_Segment];
 
 				// Try to evaluate the equation
 				if (Evaluate(pEq->m_pRpnEq, &value, 0, errVar, pObjSect->m_Name))
@@ -3696,7 +3697,7 @@ int VTLinker::ResolveEquations()
 				{
 					MString title = MakeTitle(pObjFile->m_Name);
 					err.Format("Error in line %d(%s): Unresolved symbol %s", pEq->m_Line, 
-                            (const char *) pEq->m_Sourcefile, (const char *) errVar);
+					    (const char *) pEq->m_Sourcefile, (const char *) errVar);
 					m_Errors.Add(err);
 				}
 			}
@@ -3866,20 +3867,20 @@ int VTLinker::GenerateOutputFile()
 
 		// Allocate a 32K memory region to hold the ROM contents
 		char * pRom = new char[32768];
-        unsigned char  fillchar = 0;
+		unsigned char  fillchar = 0;
 
-        if (m_LinkOptions.Find((char *) "-f") != -1)
-            fillchar = 0xFF;
+		if (m_LinkOptions.Find((char *) "-f") != -1)
+			fillchar = 0xFF;
 
 		// Fill contents with zero
 		for (c = 0; c < 32768; c++)
 			pRom[c] = fillchar;
 
-        size = 32768;
-        if ((index = m_LinkOptions.Find((char *) "-b")) != -1)
-        {
-            size = m_LinkOptions.ToInt(index+2);
-        }
+		size = 32768;
+		if ((index = m_LinkOptions.Find((char *) "-b")) != -1)
+		{
+			size = m_LinkOptions.ToInt(index+2);
+		}
 
 		// Copy the output data to the ROM storage
 		for (c = 0; c < size; )
@@ -3939,7 +3940,7 @@ int VTLinker::GenerateOutputFile()
 	{
 	}
 
-    m_LinkDone = TRUE;
+	m_LinkDone = TRUE;
 	return TRUE;
 }
 
@@ -4155,13 +4156,13 @@ int VTLinker::CreateByteArray(unsigned char *buf, int size)
 		CObjFileSection *pSect = m_SegMap[c];
 		for (x = 0; x < pSect->m_Size; x++)
 		{
-            buf[c++] = pSect->m_pProgBytes[x];
+			buf[c++] = pSect->m_pProgBytes[x];
 		}
 
 		while ((m_SegMap[c] == NULL || m_SegMap[c]->m_Name == ".bss") &&
 			c <= size)
 		{
-            buf[c] = 0;
+			buf[c] = 0;
 			c++;
 		}
 	}
@@ -4317,7 +4318,7 @@ int VTLinker::GenerateMapFile(void)
 	count = m_Sorted.GetSize();
 	for (c = 0; c < count; c++)
 	{
-        CFileString fstr;
+		CFileString fstr;
 
 		pObjSymFile = (CObjSymFile *) m_Sorted[c];
 
@@ -4328,7 +4329,7 @@ int VTLinker::GenerateMapFile(void)
 		if (pSymSect->m_Type != ASEG && ELF32_ST_TYPE(pObjSymFile->m_pSym->st_info) != STT_EQUATE)
 		   addr += (int) pSymSect->m_LocateAddr; 
 
-        fstr = pObjSymFile->m_pObjFile->m_Name;
+		fstr = pObjSymFile->m_pObjFile->m_Name;
 		fprintf(fd, "%35s   0x%04x  %9s  %s\n", pObjSymFile->m_pName, addr, 
 			ELF32_ST_TYPE(pObjSymFile->m_pSym->st_info) == STT_OBJECT ? (char *) "data" : (char *) "function", 
 			(const char *) fstr.Filename());
@@ -4379,7 +4380,7 @@ int VTLinker::GenerateMapFile(void)
 	count = m_Sorted.GetSize();
 	for (c = 0; c < count; c++)
 	{
-        CFileString fstr;
+		CFileString fstr;
 
 		pObjSymFile = (CObjSymFile *) m_Sorted[c];
 		CObjFileSection* pSymSect = (CObjFileSection *) pObjSymFile->m_pObjFile->m_FileSections[
@@ -4389,7 +4390,7 @@ int VTLinker::GenerateMapFile(void)
 		if (pSymSect->m_Type != ASEG && ELF32_ST_TYPE(pObjSymFile->m_pSym->st_info) != STT_EQUATE)
 		   addr += (int) pSymSect->m_LocateAddr; 
 
-        fstr = pObjSymFile->m_pObjFile->m_Name;
+		fstr = pObjSymFile->m_pObjFile->m_Name;
 		fprintf(fd, "%35s   0x%04x  %9s  %s\n", pObjSymFile->m_pName, addr,
 			ELF32_ST_TYPE(pObjSymFile->m_pSym->st_info) == STT_OBJECT ? (char *) "data" : (char *) "function", 
 			(const char *) fstr.Filename());
@@ -4434,7 +4435,7 @@ int VTLinker::BackAnnotateListingFiles(void)
 	//	return FALSE;
 
 	// Loop for all object files loaded and update the address of all CSEG and DSEG
-    // segments
+	// segments
 	pos = m_ObjFiles.GetStartPosition(); while (pos != NULL)
 	{
 		// Get pointer to this object file's data
@@ -4455,9 +4456,9 @@ int VTLinker::BackAnnotateListingFiles(void)
 		{
 			// Get a pointer to the next file section
 			pFileSection = (CObjFileSection *) pObjFile->m_FileSections[c];
-            if (pFileSection->m_Type != CSEG && pFileSection->m_Type != DSEG && 
-                    pFileSection->m_Type != ASEG)
-                continue;
+			if (pFileSection->m_Type != CSEG && pFileSection->m_Type != DSEG && 
+			    pFileSection->m_Type != ASEG)
+				continue;
 
 			// Start at beginning of list file and search for the starting line
 			fseek(fd, 0, SEEK_SET);
@@ -4508,7 +4509,7 @@ int VTLinker::BackAnnotateListingFiles(void)
 					fseek(fd, fdpos2, SEEK_SET);
 				}
 
-                // Add this address to our AddrLines array
+				// Add this address to our AddrLines array
 				m_AddrLines.a[addr].line = line;
 				m_AddrLines.a[addr].fdPos = fdpos+6;
 
@@ -4520,8 +4521,8 @@ int VTLinker::BackAnnotateListingFiles(void)
 						m_AddrLines.a[addr+x].line = line;
 						m_AddrLines.a[addr+x].fdPos = fdpos+6+x*3;
 					}
-                    else
-                        break;
+					else
+						break;
 				}
 			}
 		}
@@ -4533,7 +4534,7 @@ int VTLinker::BackAnnotateListingFiles(void)
 	// Now loop through all relocate items and replace the offsets with actual addresses
 	// Loop for all object files loaded
 	pos = m_ObjFiles.GetStartPosition();
-    pOpenFile = NULL;
+	pOpenFile = NULL;
 	while (pos != NULL)
 	{
 		// Get pointer to this object file's data
@@ -4605,7 +4606,7 @@ int VTLinker::BackAnnotateListingFiles(void)
 			{
 				// Process this equation item
 				CLinkerEquation* pEq = (CLinkerEquation *) pFileSection->m_Equations[eq];
-                CObjFileSection* pObjSect = (CObjFileSection *) pObjFile->m_FileSections[pEq->m_Segment];
+				CObjFileSection* pObjSect = (CObjFileSection *) pObjFile->m_FileSections[pEq->m_Segment];
 
 				int offset = pObjSect->m_LocateAddr + pEq->m_Address;
 				if (m_AddrLines.a[offset].pObjFile != NULL)
@@ -4687,7 +4688,7 @@ void VTLinker::ParseExternalDefines(void)
 		// Extract the define from the string
 		def = m_ExtDefines.Mid(startIndex, endIndex - startIndex);
 
-        sval = "";
+		sval = "";
 
 		// Test if the define has an embedded '='
 		if ((valIdx = def.Find('=')) != -1)
@@ -4699,14 +4700,14 @@ void VTLinker::ParseExternalDefines(void)
 			def = name;
 		}
 
-        // Add this define / string value pair
-        CDefine  *pDefine = new CDefine;
-        if (pDefine != NULL)
-        {
-            pDefine->m_Name = def;
-            pDefine->m_Value = sval;
-            m_Defines[def] = pDefine;
-        }
+		// Add this define / string value pair
+		CDefine  *pDefine = new CDefine;
+		if (pDefine != NULL)
+		{
+			pDefine->m_Name = def;
+			pDefine->m_Value = sval;
+			m_Defines[def] = pDefine;
+		}
 
 		// Update startIndex
 		startIndex = endIndex + 1;
@@ -4732,12 +4733,12 @@ Process any POSTLINK commands from the Linker Script.
 */
 void VTLinker::ProcessPostlink(void)
 {
-    // Validate link done and no errors
-    if (!m_LinkDone || m_Errors.GetSize() > 0)
-        return;
+	// Validate link done and no errors
+	if (!m_LinkDone || m_Errors.GetSize() > 0)
+		return;
 
-    // Process the postlink script from the linker script file
-    ProcessScript(&m_PostlinkScript);
+	// Process the postlink script from the linker script file
+	ProcessScript(&m_PostlinkScript);
 }
 
 /*
@@ -4757,8 +4758,8 @@ int VTLinker::Link()
 	// Process the input filename list from the IDE
 	ProcessArgs(m_ObjFileList, ",;");
 
-    // Add any external defines from the IDE
-    ParseExternalDefines();
+	// Add any external defines from the IDE
+	ParseExternalDefines();
 
 	// Load all files to be linked
 	ReadObjFiles();
@@ -4789,8 +4790,8 @@ int VTLinker::Link()
 	// Back annotate Listing files with actual addresses
 	BackAnnotateListingFiles();
 
-    // Process Linker Script POSTLINK commands
-    ProcessPostlink();
+	// Process Linker Script POSTLINK commands
+	ProcessPostlink();
 
 	return m_Errors.GetSize() == 0;
 }

@@ -208,7 +208,7 @@ int VTAssembler::PerformSubstitution(CMacro* pMacro, const char *pLoc)
 	// Find all arguments in the macro invocation.  First skip white space
 	len = paren = quote = 0;
 	ptr = pEndName;
-  quoteChar = 0;
+	quoteChar = 0;
 	while (*ptr == ' ' || *ptr == '\t')
 		ptr++;
 	if (*ptr == '(')
@@ -425,12 +425,12 @@ int VTAssembler::MacroSubstitution(void)
 		pMacro = (CMacro *) m_Defines[c];
 		len = pMacro->m_Name.GetLength();
 
-        if (pMacro->m_ParamList == NULL && pMacro->m_DefList == NULL &&
-                pMacro->m_DefString.GetLength() == 0)
-        {
-            // Skip this macro ... it is an empty define
-            continue;
-        }
+		if (pMacro->m_ParamList == NULL && pMacro->m_DefList == NULL &&
+		    pMacro->m_DefString.GetLength() == 0)
+		{
+			// Skip this macro ... it is an empty define
+			continue;
+		}
 		// Test if this macro name found in the current line
 		if ((pStr = strstr(m_pInLine, (const char *) pMacro->m_Name)) != NULL)
 		{
@@ -519,8 +519,8 @@ int VTAssembler::preprocessor(void)
 	if (m_pInPtr)
 	{
 		// filter out cr characters
-        while (*m_pInPtr == 13 || (unsigned char) *m_pInPtr > 127)
-            m_pInPtr++;
+		while (*m_pInPtr == 13 || (unsigned char) *m_pInPtr > 127)
+			m_pInPtr++;
 
 		// If not at end of line, return the next char
 		if (*m_pInPtr != '\0')
@@ -548,13 +548,13 @@ int VTAssembler::preprocessor(void)
 	m_pInPtr = m_pInLine;
 
 	// filter out cr characters
-    while (*m_pInPtr == 13 || (unsigned char) *m_pInPtr > 127)
-        m_pInPtr++;
+	while (*m_pInPtr == 13 || (unsigned char) *m_pInPtr > 127)
+		m_pInPtr++;
 #if 0
 	if (*m_pInPtr == 13)
 		m_pInPtr++;
-    else if (*m_pInPtr > 127)
-        m_pInPtr++;
+	else if (*m_pInPtr > 127)
+		m_pInPtr++;
 #endif
 
 	return *m_pInPtr++;
@@ -626,14 +626,14 @@ void VTAssembler::ResetContent(void)
 	// Delete all undefined symbols
 	m_UndefSymbols.RemoveAll();
 
-    // Remove all linker equations
-    count = m_Equations.GetSize();
-    for (c = 0; c < count; c++)
-    {
-        CLinkerEquation* pEq = (CLinkerEquation *) m_Equations[c];
-        delete pEq;
-    }
-    m_Equations.RemoveAll();
+	// Remove all linker equations
+	count = m_Equations.GetSize();
+	for (c = 0; c < count; c++)
+	{
+		CLinkerEquation* pEq = (CLinkerEquation *) m_Equations[c];
+		delete pEq;
+	}
+	m_Equations.RemoveAll();
 
 	// Delete all errors
 	m_Errors.RemoveAll();
@@ -1518,7 +1518,7 @@ void VTAssembler::include(const char *filename)
 		// TODO: Check if this file already in the m_Filenames list!
 
 		m_FileIndex = m_Filenames.Add(filename);
-										  
+
 		// Now loading from a different FD!
 		m_fd = fd;
 		strcpy(local_filename, filename);
@@ -1677,11 +1677,11 @@ void VTAssembler::label(const char *label, int address)
 		pSymbol->m_FileIndex = m_FileIndex;			// Save index of the current file
 		pSymbol->m_SymType = SYM_LABEL | SYM_HASVALUE;
 
-        // Check for auto Auto Extern and make all lables auto PUBLIC
-        if (m_AsmOptions.Find((char *) "-e") != -1 && !local)
-        {
-            pSymbol->m_SymType |= SYM_PUBLIC;
-        }
+		// Check for auto Auto Extern and make all lables auto PUBLIC
+		if (m_AsmOptions.Find((char *) "-e") != -1 && !local)
+		{
+			pSymbol->m_SymType |= SYM_PUBLIC;
+		}
 		pSymbol->m_pRange = m_ActiveAddr;
 		pSymbol->m_Segment = m_ActiveSeg;
 		if (m_ActiveSeg->m_Type == CSEG)
@@ -1719,7 +1719,7 @@ void VTAssembler::label(const char *label, int address)
 			m_LastLabelSym= pSymbol;
 			CInstruction* pInst = new CInstruction;
 			pInst->m_ID = INST_LABEL;
-            pInst->m_Line = m_Line;
+			pInst->m_Line = m_Line;
 			pInst->m_Operand1 = new MString;
 			*pInst->m_Operand1 = m_LastLabel;
 			m_Instructions->Add(pInst);					// Save instruction 
@@ -2116,13 +2116,13 @@ This function searches for the specified symbol in the active module
 */
 int VTAssembler::LookupSymbol(MString& name, CSymbol *&symbol)
 {
-    CMacro  pMacro;
+	CMacro  pMacro;
 
 	// Test if the specified label / define exists
 	if (m_ActiveMod->m_Symbols->Lookup(name, (VTObject*&) symbol))
-    {
+	{
 		return TRUE;
-    }
+	}
 
 	// Symbol not found in active module.  Check other modules
 	if (name.GetLength() > 1)
@@ -2282,7 +2282,7 @@ void VTAssembler::directive_cdseg(int segType, int page)
 		}
 
 		// Add segment to our list of segments
-        pSeg->m_Line = m_Line;          // Save line number where segment starts
+		pSeg->m_Line = m_Line;          // Save line number where segment starts
 		m_Segments[name] = pSeg;
 	}
 
@@ -2968,16 +2968,16 @@ void VTAssembler::preproc_ifdef(const char* name, int negate)
 		defined = LookupSymbol(strName, dummy);
 		if (!defined)
 		{
-		   int  def;
+			int  def;
 
-		   for (def = 0; def < m_Defines.GetSize(); def++)
-		   {
-			  if (((CMacro *) m_Defines[def])->m_Name == strName)
-			  {
-				 defined = 1;
-				 break;
-			  }
-		   }
+			for (def = 0; def < m_Defines.GetSize(); def++)
+			{
+				if (((CMacro *) m_Defines[def])->m_Name == strName)
+				{
+					defined = 1;
+					break;
+				}
+			}
 		}
 
 		if ((defined && !negate) || (!defined && negate))
@@ -3057,7 +3057,7 @@ void VTAssembler::preproc_define()
 	{
 		pInst->m_ID = INST_DEFINE;
 		//pInst->m_Line = m_Line;
-        pInst->m_Line = -1;     // KDP
+		pInst->m_Line = -1;     // KDP
 		pInst->m_Group = gMacro;				// Save the macro
 		pInst->m_Operand1 = new MString;
 		*pInst->m_Operand1 = gMacro->m_Name;	// Save name of define
@@ -3214,7 +3214,7 @@ int VTAssembler::preproc_macro()
 						replace.Insert(pos, (char *) (const char *) arg);
 						pos += arg.GetLength();
 					}
-          (void) wholeMatch;
+					(void) wholeMatch;
 				}
 			}
 		}
@@ -3870,7 +3870,7 @@ int VTAssembler::Assemble()
 						valid = 1;
 						rel_mask = 0;
 						extern_label = 0;
-            size = 0;
+						size = 0;
 						if (Evaluate(pExp->m_Equation, &value, 1))
 						{
 							// Equation evaluated to a value.  Check if it is 
@@ -4001,7 +4001,7 @@ int VTAssembler::Assemble()
 						int y, str_len;
 						if (pInst->m_ID == INST_DW)
 						{	
-              if (pExt)
+							if (pExt)
 							{
 								str_len = pExt->m_Name.GetLength();
 								for (y = 0; y < str_len; y++)
@@ -4121,10 +4121,10 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 	Elf32_Sym		sym;
 	Elf32_LinkEq	eqent;
 	Elf32_Rel		rel;
-    Elf32_Half      namelen;
+	Elf32_Half      namelen;
 	int				c, idx, count, x, opcount, eqIdx;
 	int				aseg_sections, cseg_sections, dseg_sections;
-    Elf32_Word      seglineinfo;
+	Elf32_Word      seglineinfo;
 	FILE*			fd;
 	char*			eqTemp;
 	char			sval[20];
@@ -4148,7 +4148,7 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 	const int		aseg_off = 19;
 	const int		cseg_off = 25;
 	const int		dseg_off = 31;
-    int             eqtab_off = 0;
+	int             eqtab_off = 0;
 	int				len, strtab_start;
 	int				first_aseg_idx, first_cseg_idx, first_dseg_idx;
 	int				shidx, type, bind;
@@ -4235,12 +4235,12 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 	fwrite(sectString, sizeof(sectString), 1, fd);
 	fwrite(relString, sizeof(relString), 1, fd); 
 	strhdr.sh_size = sizeof(sectString) + sizeof(relString);
-    if (m_Equations.GetSize() > 0)
-    {
+	if (m_Equations.GetSize() > 0)
+	{
 		fwrite(equString, eqStrSize, 1, fd);
-        eqtab_off = strhdr.sh_size;
+		eqtab_off = strhdr.sh_size;
 		strhdr.sh_size += eqStrSize;
-    }
+	}
 	if (m_DebugInfo)
 	{
 		fwrite(debugString, debugStrSize, 1, fd);
@@ -4442,8 +4442,8 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 			cseg_hdr[idx].sh_size = pRange->length;	// Get size from AddrRange
 			cseg_hdr[idx].sh_link = 0;			// Set link data to zero
 			cseg_hdr[idx].sh_info = pRange->line;// Set info byte to lineNo where range starts
-            seglineinfo = (m_ActiveSeg->m_Line & 0xFFFF) | 
-                ((m_ActiveSeg->m_LastLine & 0xFFFF) << 16);
+			seglineinfo = (m_ActiveSeg->m_Line & 0xFFFF) | 
+			    ((m_ActiveSeg->m_LastLine & 0xFFFF) << 16);
 			cseg_hdr[idx].sh_addralign = seglineinfo;// Use alignment for line #
 			cseg_hdr[idx].sh_entsize = 0;		// Symbol table has equal size items
 
@@ -4515,8 +4515,8 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 			dseg_hdr[idx].sh_size = pRange->length;	// Get size from AddrRange
 			dseg_hdr[idx].sh_link = 0;			// Set link data to zero
 			dseg_hdr[idx].sh_info = pRange->line;// Set info byte to lineNo where range starts
-            seglineinfo = (m_ActiveSeg->m_Line & 0xFFFF) | 
-                ((m_ActiveSeg->m_LastLine & 0xFFFF) << 16);
+			seglineinfo = (m_ActiveSeg->m_Line & 0xFFFF) | 
+			    ((m_ActiveSeg->m_LastLine & 0xFFFF) << 16);
 			dseg_hdr[idx].sh_addralign = seglineinfo;// Use alignment for line #
 			dseg_hdr[idx].sh_entsize = 0;		// Symbol table has equal size items
 
@@ -4725,10 +4725,10 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 				{
 					// Set address for this relocation
 					rel.r_offset = pExt->m_Address - pExt->m_pRange->address;
-                    if (pExt->m_Size == 1)
-                        rel.r_info = ELF32_R_INFO(pExt->m_SymIdx, SR_EXTERN8);
-                    else
-                        rel.r_info = ELF32_R_INFO(pExt->m_SymIdx, SR_EXTERN);
+					if (pExt->m_Size == 1)
+						rel.r_info = ELF32_R_INFO(pExt->m_SymIdx, SR_EXTERN8);
+					else
+						rel.r_info = ELF32_R_INFO(pExt->m_SymIdx, SR_EXTERN);
 
 					// Update size of header
 					rel_hdrs[idx].sh_size += sizeof(Elf32_Rel);
@@ -4798,10 +4798,10 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 		eqhdr.sh_entsize = 0;			// String table does not have equal size entries
 		ehdr.e_shnum++;					// Increment Section Header count
 
-        /* Add the source filename to the ELF file */
-        namelen = strlen(sourcefile)+1;
-        fwrite(&namelen, 1, sizeof(namelen), fd);
-        fwrite(sourcefile, 1, namelen, fd);
+		/* Add the source filename to the ELF file */
+		namelen = strlen(sourcefile)+1;
+		fwrite(&namelen, 1, sizeof(namelen), fd);
+		fwrite(sourcefile, 1, namelen, fd);
 
 		/* Loop through all Linker Equations and add them to this section */
 		eqTemp = new char[2048];
@@ -4810,7 +4810,7 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 			// Get pointer to next LinkerEquation 
 			CLinkerEquation *pLinkEq = (CLinkerEquation *) m_Equations[c];
 			opcount = pLinkEq->m_pRpnEq->m_OperationArray.GetSize();
-            eqIdx = 0;
+			eqIdx = 0;
 
 			for (x = 0; x < opcount; x++)
 			{
@@ -4823,12 +4823,12 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 				switch (op.m_Operation)
 				{
 				case RPN_VARIABLE:
-                    // Try to evaluate the variable.  If we can evaluate it, then
-                    // we will add the value to the equation instead of the variable name
+					// Try to evaluate the variable.  If we can evaluate it, then
+					// we will add the value to the equation instead of the variable name
 					{
-                        int  int_val;
+						int  int_val;
 
-                        if (!GetValue(op.m_Variable, int_val))
+						if (!GetValue(op.m_Variable, int_val))
 						{
 							// Add the variable to the eqTemp data
 							if (op.m_Variable.GetLength() > 0)
@@ -4840,9 +4840,9 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 						}
 						else
 						{
-                            // Change the RPN_VARIABLE in the output array to a value
-                            eqTemp[eqIdx-1] = RPN_VALUE;
-                            op.m_Value = int_val;
+							// Change the RPN_VARIABLE in the output array to a value
+							eqTemp[eqIdx-1] = RPN_VALUE;
+							op.m_Value = int_val;
 
 							// Fallthrough to add RPN_VALUE to ELF file
 						}
@@ -4851,11 +4851,11 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 				case RPN_VALUE:
 					// Add the operation code
 					sprintf(sval, "%f", op.m_Value);
-                    len = strlen(sval);
-                    while (sval[len-1] == '0')
-                        sval[--len] = '\0';
-                    if (sval[len-1] == '.')
-                        sval[--len] = '\0';
+					len = strlen(sval);
+					while (sval[len-1] == '0')
+						sval[--len] = '\0';
+					if (sval[len-1] == '.')
+						sval[--len] = '\0';
 					strcpy(&eqTemp[eqIdx], sval);
 					eqIdx += strlen(sval)+1;
 					break;
@@ -4868,10 +4868,10 @@ int VTAssembler::CreateObjFile(const char *filename, const char *sourcefile)
 			// Write this equation out to the file
 			eqent.st_addr = pLinkEq->m_Address;
 			eqent.st_size = pLinkEq->m_Size;
-            eqent.st_num = opcount;
+			eqent.st_num = opcount;
 			eqent.st_len = sizeof(eqent) + eqIdx;
 			eqent.st_info = pLinkEq->m_pRange->shidx;   // Index of the segment this is relative to
-            eqent.st_line = pLinkEq->m_Line;
+			eqent.st_line = pLinkEq->m_Line;
 			fwrite(&eqent, 1, sizeof(eqent), fd);
 			fwrite(eqTemp, 1, eqIdx, fd);
 
@@ -4991,10 +4991,10 @@ int VTAssembler::InvalidRelocation(CRpnEquation *pEq, char &rel_mask,
 		rel[c] = 0;
 
 	pSeg = NULL;
-    if (count > 1)
-        sameseg = TRUE;
-    else
-        sameseg = FALSE;
+	if (count > 1)
+		sameseg = TRUE;
+	else
+		sameseg = FALSE;
 	for (c = 0; c < count; c++)
 	{
 		// Check if operation type is a variable
@@ -5034,10 +5034,10 @@ int VTAssembler::InvalidRelocation(CRpnEquation *pEq, char &rel_mask,
 					else
 					{
 						if (pSeg != pSym->m_Segment)
-                        {
+						{
 							invalid = TRUE;
-                            sameseg = FALSE;
-                        }
+							sameseg = FALSE;
+						}
 					}
 				}
 			}
@@ -5050,23 +5050,23 @@ int VTAssembler::InvalidRelocation(CRpnEquation *pEq, char &rel_mask,
 				else
 				{
 					if (pSeg != m_ActiveSeg)
-                    {
+					{
 						invalid = TRUE;
-                        sameseg = FALSE;
-                    }
+						sameseg = FALSE;
+					}
 				}
 			}
-            else
-                sameseg = FALSE;
+			else
+				sameseg = FALSE;
 		}
-        else if (pEq->m_OperationArray[c].m_Operation == RPN_VALUE)
-            sameseg = FALSE;
+		else if (pEq->m_OperationArray[c].m_Operation == RPN_VALUE)
+			sameseg = FALSE;
 	}
 
 	// Update rel_mask based on which types of segments referenced
-    rel_mask = rel[0] | (rel[1] << 1) | (rel[2] << 2);
-    if (sameseg && (rel_mask == 1 || rel_mask == 2 || rel_mask == 4))
-        rel_mask = 0;
+	rel_mask = rel[0] | (rel[1] << 1) | (rel[2] << 2);
+	if (sameseg && (rel_mask == 1 || rel_mask == 2 || rel_mask == 4))
+		rel_mask = 0;
 
 	return invalid;
 }
@@ -5141,7 +5141,7 @@ void VTAssembler::ParseExternalDefines(void)
 		// Extract the define from the string
 		def = m_ExtDefines.Mid(startIndex, endIndex - startIndex);
 
-        sval = "";
+		sval = "";
 
 		// Test if the define has an embedded '='
 		if ((valIdx = def.Find('=')) != -1)
@@ -5165,13 +5165,13 @@ void VTAssembler::ParseExternalDefines(void)
 			def = name;
 		}
 
-        CMacro  *pMacro = new CMacro;
-        if (pMacro != NULL)
-        {
-            pMacro->m_Name = def;
-            pMacro->m_DefString = sval;
-            m_Defines.Add(pMacro);
-        }
+		CMacro  *pMacro = new CMacro;
+		if (pMacro != NULL)
+		{
+			pMacro->m_Name = def;
+			pMacro->m_DefString = sval;
+			m_Defines.Add(pMacro);
+		}
 
 		// Update startIndex
 		startIndex = endIndex + 1;
@@ -5323,7 +5323,7 @@ void VTAssembler::CreateList(MString& filename, MString& asmFilename)
 	pSegLines = (CSegLines *) m_SegLines[0];
 	pSeg = pSegLines->pSegment;
 
-    // Get the first instruction / line with output bytes
+	// Get the first instruction / line with output bytes
 	if (pSeg->m_Count != 0)
 	{
 		pInst = (CInstruction*) (*pSeg->m_Instructions)[0];
@@ -5338,7 +5338,7 @@ void VTAssembler::CreateList(MString& filename, MString& asmFilename)
 	else
 		pInst = NULL;
 
-    // Read lines from the input file and locate them 
+	// Read lines from the input file and locate them 
 	while (TRUE)
 	{
 		// Read the line from the file
@@ -5462,7 +5462,7 @@ void VTAssembler::CreateList(MString& filename, MString& asmFilename)
 			fputs(lineBuf, fd);
 		}
 
-        pSeg->m_LastLine = outLine;
+		pSeg->m_LastLine = outLine;
 
 		// Increment the line number
 		lineNo++;
@@ -5882,7 +5882,7 @@ CSegment::CSegment(const char *name, int type, CModule* initialMod)
 	m_InitialMod = initialMod;
 	m_LastMod = initialMod;
 	m_InstIndex = 0;
-    m_Line = 0;
+	m_Line = 0;
 	m_Instructions = new VTObArray;
 	m_Address = 0;
 	m_UsedAddr = new AddrRange;

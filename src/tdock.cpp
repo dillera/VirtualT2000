@@ -115,11 +115,11 @@ void tdock_init (void)
     if (multfact > 3)
         multfact = 3;
 
-	gpExtWin = new Fl_Window((480)*multfact+10, 200*multfact+MENU_HEIGHT+10, "VirtualT's TDock VGA Emulation");
+    gpExtWin = new Fl_Window((480)*multfact+10, 200*multfact+MENU_HEIGHT+10, "VirtualT's TDock VGA Emulation");
 
     /* Create a Menu bar in the window */
-	gpExtMenu = new Fl_Menu_Bar(0, 0, gpExtWin->w(), MENU_HEIGHT-2);
-	gpExtMenu->menu(menuitems);
+    gpExtMenu = new Fl_Menu_Bar(0, 0, gpExtWin->w(), MENU_HEIGHT-2);
+    gpExtMenu->menu(menuitems);
 
     /* Crate a TDock Video window */
     gpDisp = new VTTDockVid(0, MENU_HEIGHT, gpExtWin->w(), gpExtWin->h() - MENU_HEIGHT);
