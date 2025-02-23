@@ -314,11 +314,11 @@ void MStringArray::InsertAt(int nIndex, const MString &newElement, int nCount) {
 	if (nIndex > (length - 1)) {//if space between new element and old ones,
 								 // pad with null MStrings
 		
-		for (int adds = nIndex; nIndex > GetSize(); adds++) {
+		while (nIndex > GetSize()) {
 			MString tmpStr;
 			Add(tmpStr);
 		}
-	
+
 		for (int other = 0; other < nCount; other++) {
 			Add(newElement);
 		}

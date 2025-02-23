@@ -4182,7 +4182,6 @@ int VTLinker::GenerateMapFile(void)
 	FILE*		fd;
 	int			c, count, addr;
 	int			x;
-	int			codeSize = 0, dataSize = 0;
 	VTObArray	m_Sorted;
 
 	// Exit if error has occurred
@@ -4259,12 +4258,6 @@ int VTLinker::GenerateMapFile(void)
 
 			fprintf(fd, "%25s  %6s   0x%04x    0x%04x    0x%04x\n", (const char *) pSect->m_Name,
 				pType, pSect->m_LocateAddr, pSect->m_LocateAddr + size - 1, size);
-
-			// Keep track of total code and data size
-			if (pSect->m_Type == DSEG)
-				dataSize += size;
-			else
-				codeSize += size;
 
 			c += size;
 		}

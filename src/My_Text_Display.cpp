@@ -2895,12 +2895,10 @@ void My_Text_Display::draw(void) {
 	  fl_push_clip(0, 0, w(), h()); // fl_clip_region(r);
 	  
     // draw the box()
-    int W = w(), H = h();
+    int W = w();
 
     if (mHScrollBar->visible())
       W -= scrollbar_width();
-    if (mVScrollBar->visible())
-      H -= scrollbar_width();
 
     draw_box(box(), x(), y(), w(), h(), color());
       

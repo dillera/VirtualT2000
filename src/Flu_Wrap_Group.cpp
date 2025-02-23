@@ -104,7 +104,7 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
 
   if( type() == FL_VERTICAL )
     {
-      int i, X, Y, maxH, H, col, row, maxW, scrollY;
+      int i, X, Y, maxH, H, col, maxW, scrollY;
       Fl_Widget *c;
 
       scrollbar.type( FL_VERTICAL );
@@ -116,7 +116,6 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
       maxH = _offset[1];
       H = 0;
       col = 0;
-      row = 0;
       scrollY = 0;
       maxW = xx + ww - (sbVisible ? scrollbar.w() : 0);
 
@@ -138,7 +137,6 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
 	      c->position( xx+_offset[0], Y );
 
 	      col = 0;
-	      row++;
 	      H = 0;
 	      X = xx+c->w() + _offset[0] + _spacing[0];
 	    }
@@ -175,7 +173,7 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
     }
   else
     {
-      int i, X, Y, W, maxW, maxH, col, row, scrollX;
+      int i, X, Y, W, maxW, maxH, row, scrollX;
       Fl_Widget *c;
 
       scrollbar.type( FL_HORIZONTAL );
@@ -186,7 +184,6 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
       Y = yy+_offset[1];
       maxW = _offset[0];
       W = 0;
-      col = 0;
       row = 0;
       scrollX = 0;
       maxH = yy + hh - (sbVisible ? scrollbar.h() : 0);
@@ -212,7 +209,6 @@ bool Flu_Wrap_Group :: layout( bool sbVisible, bool doScrollTo )
 	      c->position( X, yy+_offset[1] );
 
 	      row = 0;
-	      col++;
 	      W = 0;
 	      Y = yy+c->h() + _offset[1] + _spacing[1];
 	    }
