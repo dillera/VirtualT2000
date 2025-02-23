@@ -291,7 +291,7 @@ void VTTDockVid::CalcScreenCoords(void)
     gYoffset = ::gYoffset;
 
     // If the display is framed, then calculate the frame coords
-    if (DisplayMode && 0)
+    if (DisplayMode == 0)
     {
         // Calculate the Bezel location
         int		wantedH = 20;
