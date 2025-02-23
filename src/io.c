@@ -601,8 +601,10 @@ void out(uchar port, uchar val)
 			{
 				if ((val & 0xC8) != (ioBA & 0xC8))
 				{
-					if ((val & 0x08) == 1)
+					if (val & 0x08) {
+						flags = 0;
 						c = 0;
+					}
 					else
 					{
 						flags = 0;
@@ -1067,6 +1069,8 @@ int inport(uchar port)
 			    6-7 - Not avaiable on 8155 */
 			if (setup.com_mode != SETUP_COM_NONE)
 				ser_get_flags(&flags);
+			else
+				flags = 0;
 			flags &= SER_FLAG_CTS | SER_FLAG_DSR;
 			if (gModel == MODEL_T200)
 				flags |= 0x01;				/* Low Power Sense (not) */
