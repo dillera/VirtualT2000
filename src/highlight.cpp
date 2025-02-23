@@ -357,7 +357,7 @@ void style_parse(const char *text, char *style, int length)
 				 */
 				for (temp = text, bufptr = buf; ((*temp > 0) && (isalnum(*temp) || *temp=='_')) && 
 					bufptr < (buf + sizeof(buf) - 1); *bufptr++ = tolower(*temp++))
-					;
+					; // <-- THE BLOCK AFTER THIS IS NOT THE LOOP BODY, LOOP BODY IS EMPTY
 				{
 					*bufptr = '\0';
 					bufptr = buf;

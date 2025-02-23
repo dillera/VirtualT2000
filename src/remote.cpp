@@ -2173,7 +2173,7 @@ get_lcd_coords: Extracts row and column values from
 */
 int get_lcd_coords(std::string& str, int& row, int& col)
 {
-	unsigned int		pos, c;
+	std::string::size_type pos, c;
 
 	// Ensure there is a '('
 	if (str[0] != '(')
