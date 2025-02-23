@@ -227,6 +227,7 @@ MNode* MString::GetPointerAt(int nIndex) {
 	return tmp;
 }
 
+#if 0
 static MNode * MakeRightChain(const MNode *node, int nStart, MNode*& finalNode) 
 {
 	static int count = nStart;
@@ -256,7 +257,7 @@ static MNode * MakeRightChain(const MNode *node, int nStart, MNode*& finalNode)
 //	cout << "bye\n";
 	return NULL;
 }
-
+#endif
 
 //End Static Functions ------------------------------------
 
@@ -910,7 +911,7 @@ const MString& MString::operator +=(int num) {
 	else {
 		MNode *otherTmp = tmpStr.headMNode;
 	
-		for (int i = 0; (otherTmp); i++) {  
+		while (otherTmp) {
 			
 	
 			tailMNode->MLink_Forward = new MNode(otherTmp->MInfo); 
