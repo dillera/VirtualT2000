@@ -102,7 +102,6 @@ int load_hex_file(char *filename, char *buffer, unsigned short *start_addr)
 	char line[1000];
 	FILE *fin;
 	int addr, n, status, bytes[256];
-	int i, total=0, lineno=1;
 	int minaddr=65536, maxaddr=0;
 	char	mem[65536];
 
@@ -137,7 +136,6 @@ int load_hex_file(char *filename, char *buffer, unsigned short *start_addr)
 			if (status == 0) {  /* data */
 				for(i=0; i<=(n-1); i++) {
 					mem[addr] = bytes[i] & 255;
-					total++;
 					if (addr < minaddr) minaddr = addr;
 					if (addr > maxaddr) maxaddr = addr;
 					addr++;
@@ -159,7 +157,6 @@ int load_hex_file(char *filename, char *buffer, unsigned short *start_addr)
 			fclose(fin);
 			return 0;
 		}
-		lineno++;
 	}
 
 	fclose(fin);
