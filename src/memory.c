@@ -3723,7 +3723,7 @@ unsigned char rexC_read(unsigned short address)
 	/* Reads from primary ROM are processed as usual */
 	if (address < 0x8000)
 	{
-		if ((gRomBank == 0))
+		if (gRomBank == 0)
 			// return main ROM memory contents
 			return gBaseMemory[address];
 		else
