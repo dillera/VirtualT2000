@@ -102,6 +102,7 @@ int load_hex_file(char *filename, char *buffer, unsigned short *start_addr)
 	char line[1000];
 	FILE *fin;
 	int addr, n, status, bytes[256];
+	int i;
 	int minaddr=65536, maxaddr=0;
 	char	mem[65536];
 
