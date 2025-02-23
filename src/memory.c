@@ -3780,7 +3780,7 @@ unsigned char rexC_read(unsigned short address)
 							gRexCState = 0;
 						else
 							--gRexCState;	
-							++gRexCKeyState;
+						++gRexCKeyState;
 					}
 					else
 					{
