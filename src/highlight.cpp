@@ -350,8 +350,14 @@ void style_parse(const char *text, char *style, int length)
 			else if (!last && *text > 0)
 			{
 				// Might be a keyword...
+				/*
+				 * Hey Ken, this loop ends in a ;, which makes the braces after it very misleading.
+				 * Since the body actually terminates the string though, it looks like it's on
+				 * purpose... maybe the braces should be removed?
+				 */
 				for (temp = text, bufptr = buf; ((*temp > 0) && (isalnum(*temp) || *temp=='_')) && 
-					bufptr < (buf + sizeof(buf) - 1); *bufptr++ = tolower(*temp++));
+					bufptr < (buf + sizeof(buf) - 1); *bufptr++ = tolower(*temp++))
+					;
 				{
 					*bufptr = '\0';
 					bufptr = buf;
