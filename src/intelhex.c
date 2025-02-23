@@ -64,9 +64,7 @@ void hexout(FILE *fhex, int byte, int memory_location, int end, int base_address
 /* line was valid, or a 0 if an error occured.  The variable */
 /* num gets the number of bytes that were stored into bytes[] */
 
-int parse_hex_line(theline, bytes, addr, num, code)
-char *theline;
-int *addr, *num, *code, bytes[];
+int parse_hex_line(char *theline, int bytes[], int *addr, int *num, int *code)
 {
 	int sum, len, cksum;
 	char *ptr;
