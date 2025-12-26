@@ -558,7 +558,7 @@ class FLU_EXPORT Flu_Tree_Browser : public Fl_Double_Window
 
  protected:
 
-  class RData;
+  struct RData;
 
   //! Internal class holding an (alphabetically) ordered list of nodes
   class FLU_EXPORT NodeList
@@ -615,8 +615,8 @@ class FLU_EXPORT Flu_Tree_Browser : public Fl_Double_Window
  protected:
 
   //! Recursive data structure passed down through the node tree
-  class FLU_EXPORT RData {
-  public:
+  struct FLU_EXPORT RData {
+//  public:
     // volatile objects (from the perspective of each node during a recursive descent)
     int x, y, totalW, totalH;
     bool first, last, dragging, shiftSelect, shiftSelectAll, visibilityChanged;

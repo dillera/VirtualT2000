@@ -940,8 +940,8 @@ void init_mem(void)
 	if (gQuad)
 		set_ram_bank(0);
 
-	// Initialize ROM size base on current model
-	gRomSize = gModel == MODEL_T200 ? 40960 : 32768;
+    // Initialize ROM size base on current model
+    gRomSize = gModel == MODEL_T200 ? 40960 : 32768;
 
 	for (c = 0; c < 65536; c++)
 		gIndex[c] = c >> 10;
@@ -1386,8 +1386,8 @@ void save_rexc_ram(void)
 	/* Print error if unable to open the file */
 	if (fd == NULL)
 	{
-		char  msg[100];
-		sprintf(msg, "Could not save REXCPM RAM file %s", mem_setup.rexc_ram_file);
+		char  msg[512];
+		snprintf(msg, sizeof(msg), "Could not save REXCPM RAM file %s", mem_setup.rexc_ram_file);
 		show_error(msg);
 		return;
 	}
@@ -1776,7 +1776,7 @@ void load_rexc_ram(void)
 	/* Print error if unable to open the file */
 	if (fd == NULL)
 	{
-		char  msg[100];
+		char  msg[512];
 		sprintf(msg, "Could not open REXCPM RAM file %s", mem_setup.rexc_ram_file);
 		show_error(msg);
 		return;

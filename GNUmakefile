@@ -24,8 +24,8 @@ ifeq ($(DEBUG),)
 OPTIMIZE	=	-O2
 endif
 
-CFLAGS		+=	 -I $(SRCDIR)/FLU $(OPTIMIZE) $(DEBUG) -fsigned-char -Wall
-CPPFLAGS	+=	 -I $(SRCDIR) $(OPTIMIZE) $(DEBUG) -Wall
+CFLAGS		+=	 -I $(SRCDIR)/FLU $(OPTIMIZE) $(DEBUG) -fsigned-char -Wall -Wno-strict-aliasing
+CPPFLAGS	+=	 -I $(SRCDIR) $(OPTIMIZE) $(DEBUG) -Wall -Wno-strict-aliasing
 VIRTUALT	=	 virtualt
 CLIENT		=	 vt_client
 ifndef CC

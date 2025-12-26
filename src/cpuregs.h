@@ -194,6 +194,7 @@ public:
 	Fl_Button*			m_pStep;
 	Fl_Button*			m_pStepOver;
 	Fl_Button*			m_pRun;
+	Fl_Button*			m_pFinish;
 
 	char				m_sPCfmt[8];
 	char				m_sSPfmt[8];
@@ -237,6 +238,7 @@ public:
 	int					m_selStart;
 	int					m_selEnd;
 	int					m_haveMouse;
+  int         m_finishStack;
 
 	char				m_pad[4096];
 };

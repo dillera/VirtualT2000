@@ -20,11 +20,15 @@ Fl_Button *pref_ok_btn=(Fl_Button *)0;
 Fl_Input *tab_size_choice=(Fl_Input *)0;
 char stab[10];
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 
 static void cb_pref_ok_btn(Fl_Button*, void*) 
 {
 	text_size = text_size_choice->value() * 2 + 6;
-    tab_size = atoi(tab_size_choice->value());
+	tab_size = atoi(tab_size_choice->value());
 	auto_brace_mode = auto_brace_check->value();
 	save_window_size = save_wsoe_check->value();
 	auto_hide = hide_output_check->value();
@@ -164,117 +168,170 @@ Fl_Double_Window* make_pref_form() {
 	  return pref_window;
 
   { Fl_Double_Window* o = pref_window = new Fl_Double_Window(525, 355, "Preferences");
-    w = o;
-    o->align(FL_ALIGN_TOP_LEFT);
-    { Fl_Button* o = pref_ok_btn = new Fl_Button(345, 320, 85, 25, "OK");
-      o->callback((Fl_Callback*)cb_pref_ok_btn);
-    }
-    { Fl_Button* o = pref_cancel_btn = new Fl_Button(435, 320, 80, 25, "Cancel");
-      o->callback((Fl_Callback*)cb_pref_cancel_btn);
-    }
-    { Fl_Tabs* o = pref_tabs = new Fl_Tabs(5, 5, 515, 310);
-      { Fl_Group* o = ed_group = new Fl_Group(10, 40, 510, 275, "Editor");
-        { Fl_Box* o = new Fl_Box(20, 85, 260, 215);
-          o->box(FL_ENGRAVED_BOX);
-          o->labeltype(FL_ENGRAVED_LABEL);
-          o->align(FL_ALIGN_TOP_LEFT|FL_ALIGN_INSIDE);
-        }
-        { Fl_Choice* o = text_size_choice = new Fl_Choice(90, 45, 60, 25, "Text Size");
-          o->down_box(FL_BORDER_BOX);
-          text_size_choice->add("6");text_size_choice->add("8");text_size_choice->add("10");text_size_choice->add("12");text_size_choice->add("14");text_size_choice->add("16");text_size_choice->add("18");text_size_choice->add("20");
-          text_size_choice->value(3);
-        }
-        { tab_size_choice = new Fl_Input(240, 45, 40, 25, "Tab Size");
-          sprintf(stab, "%d", tab_size);
-          tab_size_choice->value(stab);
-        }
-        { Fl_Check_Button* o = smart_indent_check = new Fl_Check_Button(30, 95, 180, 25, "Use Auto-Indent Option");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = save_wsoe_check = new Fl_Check_Button(30, 145, 195, 25, "Save Window Size On Exit");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = hide_output_check = new Fl_Check_Button(30, 170, 195, 25, "Auto-hide Output Window");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = rec_pr_check = new Fl_Check_Button(30, 195, 235, 25, "Open previous project on startup");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Box* o = pref_highlight_label = new Fl_Box(290, 40, 220, 260, "Highlight Colors");
-          o->box(FL_ENGRAVED_BOX);
-          o->labeltype(FL_ENGRAVED_LABEL);
-          o->align(FL_ALIGN_TOP_LEFT|FL_ALIGN_INSIDE);
-        }
-        { Fl_Button* o = plain_btn = new Fl_Button(320, 70, 15, 15, "Plain Text");
-          o->callback((Fl_Callback*)cb_plain_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = line_btn = new Fl_Button(320, 90, 15, 15, "Line Comments");
-          o->callback((Fl_Callback*)cb_line_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = block_btn = new Fl_Button(320, 110, 15, 15, "Block Comments");
-          o->callback((Fl_Callback*)cb_block_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = string_btn = new Fl_Button(320, 130, 15, 15, "Strings");
-          o->callback((Fl_Callback*)cb_string_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = directive_btn = new Fl_Button(320, 150, 15, 15, "Directives");
-          o->callback((Fl_Callback*)cb_directive_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = type_btn = new Fl_Button(320, 170, 15, 15, "Keywords");
-          o->callback((Fl_Callback*)cb_type_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = keyword_btn = new Fl_Button(320, 190, 15, 15, "Instructions");
-          o->callback((Fl_Callback*)cb_keyword_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = character_btn = new Fl_Button(320, 210, 15, 15, "Characters");
-          o->callback((Fl_Callback*)cb_character_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = label_btn = new Fl_Button(320, 230, 15, 15, "Labels");
-          o->callback((Fl_Callback*)cb_label_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Button* o = bg_btn = new Fl_Button(320, 250, 15, 15, "Background");
-          o->callback((Fl_Callback*)cb_bg_btn);
-          o->align(FL_ALIGN_RIGHT);
-        }
-        { Fl_Check_Button* o = auto_brace_check = new Fl_Check_Button(30, 120, 180, 25, "Use Auto-Brace Option");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = bak_check = new Fl_Check_Button(30, 220, 235, 25, "Create backup when loading file");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = delbak_check = new Fl_Check_Button(30, 245, 235, 25, "Delete backup files on exit");
-          o->down_box(FL_DOWN_BOX);
-        }
-        { Fl_Check_Button* o = disable_hl_check = new Fl_Check_Button(30, 270, 235, 25, "Disable syntax highlighting");
-          o->down_box(FL_DOWN_BOX);
-        }
-        o->end();
-      }
-      { Fl_Group* o = env_group = new Fl_Group(15, 30, 505, 255, "Environment");
-        o->hide();
-        usrdoc_input = new Fl_Input(155, 55, 345, 25, "Path to FLTK Docs");
-        { Fl_Button* o = lang_btn = new Fl_Button(155, 145, 180, 25, "Load Language File");
-          o->callback((Fl_Callback*)cb_lang_btn);
-        }
-        cur_lang_output = new Fl_Output(155, 115, 180, 25, "Current Language");
-        { Fl_Button* o = def_lang_btn = new Fl_Button(355, 115, 145, 25, "Restore Default");
-          o->callback((Fl_Callback*)cb_def_lang_btn);
-        }
-        o->end();
-      }
-      o->end();
-    }
-    o->set_modal();
-    o->end();
-  }
-  return w;
+		w = o;
+		w->color(COLOR_BG);
+		o->align(FL_ALIGN_TOP_LEFT);
+
+		{ Fl_Button* o = pref_ok_btn = new Fl_Button(345, 320, 85, 25, "OK");
+			o->callback((Fl_Callback*)cb_pref_ok_btn);
+			o->color(COLOR_BG);
+			o->labelcolor(COLOR_FG);
+		}
+		{ Fl_Button* o = pref_cancel_btn = new Fl_Button(435, 320, 80, 25, "Cancel");
+			o->callback((Fl_Callback*)cb_pref_cancel_btn);
+			o->color(COLOR_BG);
+			o->labelcolor(COLOR_FG);
+		}
+		{ Fl_Tabs* o = pref_tabs = new Fl_Tabs(5, 5, 515, 310);
+	      { Fl_Group* o = ed_group = new Fl_Group(10, 40, 510, 275, "Editor");
+				o->color(COLOR_BG);
+				{ Fl_Box* o = new Fl_Box(20, 85, 260, 215);
+					o->box(FL_ENGRAVED_BOX);
+					o->labeltype(FL_ENGRAVED_LABEL);
+					o->align(FL_ALIGN_TOP_LEFT|FL_ALIGN_INSIDE);
+					o->color(COLOR_BG);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Choice* o = text_size_choice = new Fl_Choice(90, 45, 60, 25, "Text Size");
+					o->down_box(FL_BORDER_BOX);
+					o->color(COLOR_BG);
+					o->labelcolor(COLOR_FG);
+					o->textcolor(COLOR_FG);
+					text_size_choice->add("6");
+					text_size_choice->add("8");
+					text_size_choice->add("10");
+					text_size_choice->add("12");
+					text_size_choice->add("14");
+					text_size_choice->add("16");
+					text_size_choice->add("18");
+					text_size_choice->add("20");
+					text_size_choice->value(3);
+				}
+				{ tab_size_choice = new Fl_Input(240, 45, 40, 25, "Tab Size");
+					sprintf(stab, "%d", tab_size);
+					tab_size_choice->value(stab);
+					tab_size_choice->color(COLOR_BG);
+					tab_size_choice->labelcolor(COLOR_FG);
+					tab_size_choice->textcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = smart_indent_check = new Fl_Check_Button(30, 95, 180, 25, "Use Auto-Indent Option");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = save_wsoe_check = new Fl_Check_Button(30, 145, 195, 25, "Save Window Size On Exit");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = hide_output_check = new Fl_Check_Button(30, 170, 195, 25, "Auto-hide Output Window");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = rec_pr_check = new Fl_Check_Button(30, 195, 235, 25, "Open previous project on startup");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Box* o = pref_highlight_label = new Fl_Box(290, 40, 220, 260, "Highlight Colors");
+					o->box(FL_ENGRAVED_BOX);
+					o->labeltype(FL_ENGRAVED_LABEL);
+					o->align(FL_ALIGN_TOP_LEFT|FL_ALIGN_INSIDE);
+					o->color(COLOR_BG);
+				}
+				{ Fl_Button* o = plain_btn = new Fl_Button(320, 70, 15, 15, "Plain Text");
+					o->callback((Fl_Callback*)cb_plain_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = line_btn = new Fl_Button(320, 90, 15, 15, "Line Comments");
+					o->callback((Fl_Callback*)cb_line_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = block_btn = new Fl_Button(320, 110, 15, 15, "Block Comments");
+					o->callback((Fl_Callback*)cb_block_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = string_btn = new Fl_Button(320, 130, 15, 15, "Strings");
+					o->callback((Fl_Callback*)cb_string_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = directive_btn = new Fl_Button(320, 150, 15, 15, "Directives");
+					o->callback((Fl_Callback*)cb_directive_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = type_btn = new Fl_Button(320, 170, 15, 15, "Keywords");
+					o->callback((Fl_Callback*)cb_type_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = keyword_btn = new Fl_Button(320, 190, 15, 15, "Instructions");
+					o->callback((Fl_Callback*)cb_keyword_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = character_btn = new Fl_Button(320, 210, 15, 15, "Characters");
+					o->callback((Fl_Callback*)cb_character_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = label_btn = new Fl_Button(320, 230, 15, 15, "Labels");
+					o->callback((Fl_Callback*)cb_label_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Button* o = bg_btn = new Fl_Button(320, 250, 15, 15, "Background");
+					o->callback((Fl_Callback*)cb_bg_btn);
+					o->align(FL_ALIGN_RIGHT);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = auto_brace_check = new Fl_Check_Button(30, 120, 180, 25, "Use Auto-Brace Option");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = bak_check = new Fl_Check_Button(30, 220, 235, 25, "Create backup when loading file");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = delbak_check = new Fl_Check_Button(30, 245, 235, 25, "Delete backup files on exit");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				{ Fl_Check_Button* o = disable_hl_check = new Fl_Check_Button(30, 270, 235, 25, "Disable syntax highlighting");
+					o->down_box(FL_DOWN_BOX);
+					o->labelcolor(COLOR_FG);
+				}
+				o->end();
+			}
+ 			{ Fl_Group* o = env_group = new Fl_Group(15, 30, 505, 255, "Environment");
+				o->hide();
+				o->color(COLOR_BG);
+				usrdoc_input = new Fl_Input(155, 55, 345, 25, "Path to FLTK Docs");
+				usrdoc_input->color(COLOR_BG);
+				usrdoc_input->labelcolor(COLOR_FG);
+				usrdoc_input->textcolor(COLOR_FG);
+				{ Fl_Button* o = lang_btn = new Fl_Button(155, 145, 180, 25, "Load Language File");
+					o->callback((Fl_Callback*)cb_lang_btn);
+					o->color(COLOR_BG);
+					o->labelcolor(COLOR_FG);
+				}
+				cur_lang_output = new Fl_Output(155, 115, 180, 25, "Current Language");
+				cur_lang_output->color(COLOR_BG);
+				cur_lang_output->textcolor(COLOR_FG);
+				{ Fl_Button* o = def_lang_btn = new Fl_Button(355, 115, 145, 25, "Restore Default");
+					o->callback((Fl_Callback*)cb_def_lang_btn);
+					o->color(COLOR_BG);
+					o->labelcolor(COLOR_FG);
+				}
+				o->end();
+			}
+			o->end();
+		}
+		o->set_modal();
+		o->end();
+	}
+	return w;
 }
+
+// vim: noet sw=4 ts=4

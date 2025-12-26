@@ -36,3 +36,15 @@
 obj/
 virtualt
 vt_client
+
+*.BA
+*.ba
+*.DO
+*.do
+*.co
+*.CO
+
+*.ps
+*.tgz
+*.txt
+*.save

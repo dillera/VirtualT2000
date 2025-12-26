@@ -61,8 +61,8 @@
 
 extern int    gMidnight;
 
-#define COLOR_BG  		(gMidnight ? FL_BLACK : fl_rgb_color(192, 192, 192))
-#define COLOR_BG_INPUT  (gMidnight ? FL_BLACK : FL_WHITE)
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_BG_INPUT  (gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : FL_WHITE)
 #define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 #define COLOR_TAB_INACTIVE_BG  		(gMidnight ? fl_rgb_color(32,32,32) : fl_rgb_color(192,192,192))
 #define COLOR_TAB_INACTIVE_FG  		(gMidnight ? fl_rgb_color(192,192,192) : FL_BLACK)
@@ -575,7 +575,7 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 	// Create Peripheral Setup window
 	gpdw = new Fl_Window(550, 400, "Peripheral Devices");
 	gpdw->callback(cb_peripheralwin);
-  gpdw->color(COLOR_BG);
+	gpdw->color(COLOR_BG);
 
 	// Create Peripheral Tabs
     {  
@@ -586,57 +586,57 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 		periph_ctrl.pMenu->textcolor(COLOR_FG);
 
 		periph_ctrl.pTabs = new Fl_Tabs(10, MENU_HEIGHT+10, 530, 380-MENU_HEIGHT);
-    periph_ctrl.pTabs->color(COLOR_BG);
-    periph_ctrl.pTabs->selection_color(COLOR_BG);
-    periph_ctrl.pTabs->labelcolor(COLOR_FG);
+		periph_ctrl.pTabs->color(COLOR_BG);
+		periph_ctrl.pTabs->selection_color(COLOR_BG);
+		periph_ctrl.pTabs->labelcolor(COLOR_FG);
 
 		// COM port Tab
 		{ 
 			periph_ctrl.com.g = new Fl_Group(10, 30+MENU_HEIGHT, 540, 380-MENU_HEIGHT, " COM ");
-      periph_ctrl.com.g->color(COLOR_BG);
-      periph_ctrl.com.g->selection_color(COLOR_TAB_INACTIVE_BG);
-      periph_ctrl.com.g->labelcolor(COLOR_TAB_INACTIVE_FG);
+			periph_ctrl.com.g->color(COLOR_BG);
+			periph_ctrl.com.g->selection_color(COLOR_TAB_INACTIVE_BG);
+			periph_ctrl.com.g->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Create static text boxes
 			o = new Fl_Box(FL_NO_BOX, 20, 45+MENU_HEIGHT, 50, 15, "Port Name:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 20, 70+MENU_HEIGHT, 50, 15, "Port Status:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 20, 95+MENU_HEIGHT, 50, 15, "Baud Rate:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 20, 120+MENU_HEIGHT, 50, 15, "Start Char:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
-	
+			o->labelcolor(COLOR_FG);
+
 			o = new Fl_Box(FL_NO_BOX, 180, 70+MENU_HEIGHT, 50, 15, "Word Size:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 180, 95+MENU_HEIGHT, 50, 15, "Parity:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 180, 120+MENU_HEIGHT, 50, 15, "End Char:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 
 			o = new Fl_Box(FL_NO_BOX, 320, 70+MENU_HEIGHT, 50, 15, "Stop Bits:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 
 			o = new Fl_Box(FL_NO_BOX, 450, 45+MENU_HEIGHT, 50, 15, "RTS:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 450, 70+MENU_HEIGHT, 50, 15, "DTR:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 450, 95+MENU_HEIGHT, 50, 15, "CTS:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 			o = new Fl_Box(FL_NO_BOX, 450, 120+MENU_HEIGHT, 50, 15, "DSR:");
 			o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-      o->labelcolor(COLOR_FG);
+			o->labelcolor(COLOR_FG);
 
 			periph_ctrl.com.pPortName = new Fl_Box(FL_NO_BOX, 100, 
 				45+MENU_HEIGHT, 400, 15, periph_ctrl.com.sPortName);
@@ -778,8 +778,8 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 			// Create the Group item (the "Tab")
 			periph_ctrl.lpt.g = new Fl_Group(10, MENU_HEIGHT+30, 500, 380-MENU_HEIGHT, " LPT ");
 			periph_ctrl.lpt.g->color(COLOR_BG);
-      periph_ctrl.lpt.g->selection_color(COLOR_TAB_INACTIVE_BG);
-      periph_ctrl.lpt.g->labelcolor(COLOR_TAB_INACTIVE_FG);
+			periph_ctrl.lpt.g->selection_color(COLOR_TAB_INACTIVE_BG);
+			periph_ctrl.lpt.g->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Create static text boxes
 			o = new Fl_Box(FL_NO_BOX, 20, 45+MENU_HEIGHT, 70, 15, "Emulation Mode:");
@@ -850,8 +850,8 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 			periph_ctrl.mdm.g = new Fl_Group(10, MENU_HEIGHT+30, 500, 380-MENU_HEIGHT, 
 				" MDM ");
 			periph_ctrl.mdm.g->color(COLOR_BG);
-      periph_ctrl.mdm.g->selection_color(COLOR_TAB_INACTIVE_BG);
-      periph_ctrl.mdm.g->labelcolor(COLOR_TAB_INACTIVE_FG);
+			periph_ctrl.mdm.g->selection_color(COLOR_TAB_INACTIVE_BG);
+			periph_ctrl.mdm.g->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Create controls
 			periph_ctrl.mdm.pText = new Fl_Box(120, MENU_HEIGHT+60, 60, 80, 
@@ -868,8 +868,8 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 			// Create the Group item (the "Tab")
 			periph_ctrl.cas.g = new Fl_Group(10, MENU_HEIGHT+30, 500, 380-MENU_HEIGHT, " CAS ");
 			periph_ctrl.cas.g->color(COLOR_BG);
-      periph_ctrl.cas.g->selection_color(COLOR_TAB_INACTIVE_BG);
-      periph_ctrl.cas.g->labelcolor(COLOR_TAB_INACTIVE_FG);
+			periph_ctrl.cas.g->selection_color(COLOR_TAB_INACTIVE_BG);
+			periph_ctrl.cas.g->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Create controls
 			periph_ctrl.cas.pText = new Fl_Box(120, MENU_HEIGHT+60, 60, 80, 
@@ -886,8 +886,8 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 			// Create the Group item (the "Tab")
 			periph_ctrl.bcr.g = new Fl_Group(10, MENU_HEIGHT+30, 500, 380-MENU_HEIGHT, " BCR ");
 			periph_ctrl.bcr.g->color(COLOR_BG);
-      periph_ctrl.bcr.g->selection_color(COLOR_TAB_INACTIVE_BG);
-      periph_ctrl.bcr.g->labelcolor(COLOR_TAB_INACTIVE_FG);
+			periph_ctrl.bcr.g->selection_color(COLOR_TAB_INACTIVE_BG);
+			periph_ctrl.bcr.g->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Create controls
 			periph_ctrl.bcr.pText = new Fl_Box(120, MENU_HEIGHT+60, 60, 80, 
@@ -919,9 +919,9 @@ void cb_PeripheralDevices (Fl_Widget* w, void*)
 
 			// Create a Tab for this printer
 			pDev->pTab = new Fl_Group(10, MENU_HEIGHT+30, 500, 380-MENU_HEIGHT, pDev->pName);
-      pDev->pTab->color(COLOR_BG);
-      pDev->pTab->selection_color(COLOR_TAB_INACTIVE_BG);
-      pDev->pTab->labelcolor(COLOR_TAB_INACTIVE_FG);
+			pDev->pTab->color(COLOR_BG);
+			pDev->pTab->selection_color(COLOR_TAB_INACTIVE_BG);
+			pDev->pTab->labelcolor(COLOR_TAB_INACTIVE_FG);
 
 			// Build th controls for this tab
 			gLpt->BuildPrinterMonTab(c);
@@ -1075,7 +1075,7 @@ void T100_ComMon::AddByte(int rx_tx, char byte, char flags)
 		if (b->entries[b->used].flags & 0x80)
 		{
 			// Byte is a TX byte
-      fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
+			fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
 			ypos = (int) (y() + (m_LastLine-m_FirstLine+1) * m_Height);
 
 		}
@@ -1221,9 +1221,9 @@ void T100_ComMon::draw()
 	}
 
 	// Draw white background
-  fl_color(color());
-  fl_rectf(x(),y(),w(),h());
-  draw_box();
+	fl_color(color());
+	fl_rectf(x(),y(),w(),h());
+	draw_box();
 
 	// Draw GRAY lines between every other line
 	fl_color(FL_GRAY);
@@ -1274,7 +1274,7 @@ void T100_ComMon::draw()
 			if (clb->entries[index].flags & 0x80)
 			{
 				// Byte is a TX byte
-        fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
+				fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
 				ypos = (int) (y() + (line+1) * m_Height);
 
 			}
@@ -1310,7 +1310,7 @@ void T100_ComMon::draw()
 					if (m_pStartTime == m_pStopTime)
 						fl_color(FL_YELLOW);
 					else
-            fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
+						fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
 					fl_rectf(xpos, ypos-(int)m_Height+3, (int) (adder * m_Width), (int) m_Height-1);
 					if (m_pStartTime == m_pStopTime)
 						fl_color(labelcolor());
@@ -1568,7 +1568,7 @@ int T100_ComMon::handle(int event)
 					m_pStopTime = cle_sel;
 					m_StopTimeLine = line_click + m_FirstLine;
 					m_StopTimeCol = col;
-          fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
+					fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
 				}
 				else
 				{
@@ -1605,7 +1605,7 @@ int T100_ComMon::handle(int event)
 					if (m_pStartTime == m_pStopTime)
 						fl_color(FL_YELLOW);
 					else
-            fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
+						fl_color(gMidnight ? FL_LIGHT_RED : FL_RED);
 					xpos = (int) (x() + m_StopTimeCol * m_Width) + 5;
 					ypos = (int) (y() + (m_StopTimeLine - m_FirstLine) * m_Height);
 					fl_rectf(xpos, ypos+3, (int) (adder * m_Width), (int) m_Height-1);
@@ -1859,3 +1859,4 @@ void T100_ComMon::SaveLog(void)
 	delete fc;
 }
 
+// vim: noet sw=4 ts=4

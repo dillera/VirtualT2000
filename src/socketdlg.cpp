@@ -50,6 +50,10 @@
 #include "remote.h"
 
 extern	Fl_Preferences virtualt_prefs;
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 
 typedef struct sockdlg_ctrl_struct	
 {
@@ -232,24 +236,30 @@ void cb_SocketSetup (Fl_Widget* w, void*)
 	// Create Peripheral Setup window
 	gsdw = new Fl_Window(300, 260, "Socket Configuration");
 	gsdw->callback(cb_sockdlg_win);
+	gsdw->color(COLOR_BG);
 
 	/* Create enable checkbox */
 	sockdlg_ctrl.pEnable = new Fl_Check_Button(20, 20, 190, 20, "Enable Socket Interface");
 	sockdlg_ctrl.pEnable->callback(cb_sockdlg_enable);
 	sockdlg_ctrl.pEnable->value(enabled);
+	sockdlg_ctrl.pEnable->labelcolor(COLOR_FG);
 
 	/* Create input field for for port number */
 	b = new Fl_Box(50, 50, 70, 20, "Port Number");
 	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	b->labelcolor(COLOR_FG);
 	sockdlg_ctrl.pPortNumber = new Fl_Input(160, 50, 60, 20, "");
 	sockdlg_ctrl.pPortNumber->align(FL_ALIGN_LEFT);
 	sprintf(sockdlg_ctrl.sPortNumber, "%d", port_num);
 	sockdlg_ctrl.pPortNumber->value(sockdlg_ctrl.sPortNumber);
+	sockdlg_ctrl.pPortNumber->color(COLOR_BG);
+	sockdlg_ctrl.pPortNumber->textcolor(COLOR_FG);
 
 	// Create checkbox for telnet mode
 	sockdlg_ctrl.pTelnet = new Fl_Check_Button(50, 80, 200, 20, "Telnet Mode (std port is 23)");
 	sockdlg_ctrl.pTelnet->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
 	sockdlg_ctrl.pTelnet->value(telnet);
+	sockdlg_ctrl.pTelnet->labelcolor(COLOR_FG);
 
 	// Deactivate port number and telnet mode if socket interface inactive
 	if (!enabled)
@@ -260,24 +270,32 @@ void cb_SocketSetup (Fl_Widget* w, void*)
 
 	b = new Fl_Box(20, 130, 120, 20, "Socket Port Status");
 	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	b->labelcolor(COLOR_FG);
 	sockdlg_ctrl.pStatus = new Fl_Box(50, 160, 200, 20, "");
 	sockdlg_ctrl.pStatus->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
 	update_port_status();
 
-
 	// Cancel button
     { Fl_Button* o = new Fl_Button(40, 200, 60, 30, "Cancel");
       o->callback((Fl_Callback*) cb_sockdlg_cancel);
+      o->color(COLOR_BG);
+      o->labelcolor(COLOR_FG);
     }
 
 	// Apply button
 	sockdlg_ctrl.pApply = new Fl_Button(120, 200, 60, 30, "Apply");
     sockdlg_ctrl.pApply->callback((Fl_Callback*) cb_sockdlg_apply);
+    sockdlg_ctrl.pApply->color(COLOR_BG);
+    sockdlg_ctrl.pApply->labelcolor(COLOR_FG);
  
 	// OK button
     { Fl_Return_Button* o = new Fl_Return_Button(200, 200, 60, 30, "OK");
       o->callback((Fl_Callback*)cb_sockdlg_OK);
+      o->color(COLOR_BG);
+      o->labelcolor(COLOR_FG);
     }
 
 	gsdw->show();
 }
+
+// vim: noet sw=4 ts=4

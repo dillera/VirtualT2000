@@ -48,8 +48,8 @@
 #include "memory.h"
 #include "clock.h"
 
-#define COLOR_BG  		(gMidnight ? FL_BLACK : fl_rgb_color(192, 192, 192))
-#define COLOR_BG_INPUT  (gMidnight ? FL_BLACK : FL_WHITE)
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_BG_INPUT  (gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : FL_WHITE)
 #define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 #define COLOR_TAB_INACTIVE_BG  		(gMidnight ? fl_rgb_color(32,32,32) : fl_rgb_color(192,192,192))
 #define COLOR_TAB_INACTIVE_FG  		(gMidnight ? fl_rgb_color(192,192,192) : FL_BLACK)

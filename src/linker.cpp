@@ -27,6 +27,27 @@ extern "C"
 extern char		path[512];
 }
 
+#define ASCII128 1
+
+#ifdef ASCII128
+static const char *gLoaderCode[] = {
+	"89GOTO96\r\n",
+	"90P%%=1\x0D\x0A",
+	"91C$=MID$(A$,P%%,5):IFC$=\"\"THENRETURNELSEB%%=ASC(MID$(C$,1,1)):K=K+B%%:B%%=B%%-35%%\x0D\x0A",
+	"92FORX%%=2TO5:T%%=ASC(MID$(C$,X%%,1)):V%%=(T%%-35%%)OR(B%%AND128%%):B%%=B%%*2%%:K=K+T%%:POKES,V%%:S=S+1:NEXT:P%%=P%%+5\x0D\x0A",
+	"94L=D:D=D+I:IFD>184THEND=184\x0D\x0A",
+	"95FORX%%=L+1TOD:PSET(X%%,27):NEXT:PSET(D,27):PSET(D-1,26):PSET(D-2,25):PSET(D-1,28):PSET(D-2,29):PRESET(L-1,26):PRESET(L-2,25):PRESET(L-1,28):PRESET(L-2,29):GOTO 91\x0D\x0A",
+	"96CLS:DEFDBLV:PRINT@50,\"Creating %s\":PRINT@129,CHR$(245);:PRINT@151,CHR$(245);:D=59:I=%.3f:S=%d:M=256:FORJ%%=1TO%d:READA$:GOSUB90:NEXT\x0D\x0A",
+	"97IFK<>%dTHEN99ELSE PRINT@200,\"Success! Issue command: clear 256,%d\"\x0D\x0A",
+	"98SAVEM\"%s\",%d,%d,%d:PRINT@0,"";:END\x0D\x0A",
+	"99PRINT@200,\"Chksum error! Need %d, got\";K:END\x0D\x0A",
+// These are used for PC-8201 and PC-8300 links
+	"96CLS:DEFDBLV:LOCATE10,1:PRINT\"Creating %s\":LOCATE9,3:PRINT\"|\"SPACE$(21)\"|\";:D=59:I=%.3f:S=%d:M=256:FORJ%%=1TO%d:READA$:GOSUB90:NEXT\x0D\x0A",
+	"97IFK<>%dTHEN99ELSE LOCATE0,5:PRINT\"Success! Issue command: clear 256,%d\"\x0D\x0A",
+	"98BSAVE\"%s\",%d,%d,%d:END\x0D\x0A",
+	"99LOCATE0,5:PRINT\"Chksum error! Need %d, got\";K:END\x0D\x0A"
+};
+#else
 static const char *gLoaderCode[] = {
 	"89GOTO96\r\n",
 	"90P=1\x0D\x0A",
@@ -45,6 +66,7 @@ static const char *gLoaderCode[] = {
 	"98BSAVE\"%s\",%d,%d,%d:END\x0D\x0A",
 	"99LOCATE0,5:PRINT\"Chksum error! Need %d, got\";K:END\x0D\x0A"
 };
+#endif
 
 static const char *gsEdl = "Error during linking:  ";
 
@@ -322,11 +344,11 @@ void VTLinker::ResetContent(void)
 		m_AddrLines.a[x].pObjFile = NULL;
 
 	// Assign active assembly pointers
-	m_Hex = FALSE;
-	m_DebugInfo = FALSE;
-	m_Map = FALSE;
-	m_EntryAddress = 0;
-	m_StartAddress = 0;
+    m_Hex = FALSE;
+    m_DebugInfo = FALSE;
+    m_Map = FALSE;
+    m_EntryAddress = 0;
+    m_StartAddress = 0;
 }
 
 /*
@@ -367,7 +389,7 @@ void VTLinker::CalcObjDirs(void)
 		pToken = strtok(NULL, ",;");
 	}
 
-	delete pStr;
+	delete[] pStr;
 }
 
 /*
@@ -484,7 +506,7 @@ void VTLinker::ProcessArgs(MString &str, const char *pDelim)
 	}
 
 	// Free the memory
-	delete pStr;
+	delete[] pStr;
 }
 
 /*
@@ -656,7 +678,7 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 	int					stack[10];
 	int					slevel = 1;
 	int					address, x, i;
-	char    			op, unwindto;
+	char    			op, unwindto = SIMPLE_EQ_NOADD;
 	char    			*token, *pStr;
 	SimpleEqOperator_t	eq[20];
 	SimpleEqOperator_t	build[20];
@@ -668,7 +690,7 @@ int VTLinker::EvaluateStringEquation(const char *pEq, int lineNo, int* asHex)
 	int					buildidx = 0;
 	int                 value, found;
 
-	strncpy(temp, pEq, sizeof(temp));
+	strncpy(temp, pEq, sizeof(temp)-1);
 	pStr = temp;
 	token = pStr;
 
@@ -1780,8 +1802,8 @@ void VTLinker::ParseSubScript(char *pStr, int lineNo, CLinkScript* pScript)
 		return;
 
 	// Parse command from the rest of the line
-	token = strtok(pStr, " \t\n\r");
-	arg = strtok(NULL,"\n\r;");
+    token = strtok(pStr, " \t\n\r");
+    arg = strtok(NULL,"\n\r;");
 
 	if (token == NULL)
 		return;
@@ -3950,6 +3972,54 @@ Generates a quintuple, base 85 number from the given ascii85 value and
 writes it to the file while updating control variables.
 ============================================================================
 */
+#ifdef ASCII128
+int VTLinker::CreateQuintuple(FILE* fd, unsigned long& ascii85, int& lineNo, 
+					int& dataCount, int& lastDataFilePos, 
+					int& lineCount, int& checksum)
+{
+	int		q;
+	char	quintuple[5];
+	int		byte;
+	int		bits = 0;
+
+	// Loop for 5 digits of base 85 number
+	for (q = 0; q < 4; q++)
+	{
+		byte = ascii85 & 0xFF;
+		bits = bits | ((byte & 0x80) >> q);
+
+		// Create base 85 number
+		quintuple[q+1] = (byte & 0x7F) + '#';
+		checksum += quintuple[q+1];
+		ascii85 >>= 8;
+	}
+	quintuple[0] = bits + '#';
+	checksum += quintuple[0];
+
+	// Write results to file
+	if (fwrite(quintuple, 1, 5, fd) != 5)
+	{
+		// Error writing to file
+		return FALSE;
+	}
+
+	// Add 5 more bytes to line length and check if time for a new line
+	lineCount += 5;
+	if (lineCount >= MAX_LOADER_LINE_LEN)
+	{
+		// Terminate the current data statement
+		fprintf(fd, "\"\x0D\x0A");
+		lineCount = 0;
+
+		// Start a new data line.  First grab the file position
+		lastDataFilePos = ftell(fd);
+		fprintf(fd, "%d DATA\"", ++lineNo);
+		dataCount++;
+	}
+
+	return TRUE;
+}
+#else
 int VTLinker::CreateQuintuple(FILE* fd, unsigned long& ascii85, int& lineNo, 
 					int& dataCount, int& lastDataFilePos, 
 					int& lineCount, int& checksum)
@@ -3989,6 +4059,7 @@ int VTLinker::CreateQuintuple(FILE* fd, unsigned long& ascii85, int& lineNo,
 
 	return TRUE;
 }
+#endif
 
 /*
 ============================================================================
@@ -4092,7 +4163,12 @@ int VTLinker::GenerateLoaderFile(int startAddr, int endAddr, int entryAddr)
 	}
 
 	// Now write the rest of the program to the file
-	for (x = 0; x < 7; x++)
+#ifdef ASCII128
+	int baseLines = 6;
+#else
+	int baseLines = 7;
+#endif
+	for (x = 0; x < baseLines; x++)
 		fwrite(gLoaderCode[x], 1, strlen(gLoaderCode[x]), fd);
 
 	// Calculate increment value for progress indicator
@@ -4109,29 +4185,29 @@ int VTLinker::GenerateLoaderFile(int startAddr, int endAddr, int entryAddr)
 	// The PC-8201 and PC-8300 use LOCATE and BSAVE instead of PRINT@ and SAVEM
 	if (m_TargetModel == MODEL_PC8201 || m_TargetModel == MODEL_PC8300)
 	{
-		fprintf(fd, gLoaderCode[7+4], (const char *) coname, (float) inc, ((int) startAddr)-65536, dataCount);
+		fprintf(fd, gLoaderCode[baseLines+4], (const char *) coname, (float) inc, ((int) startAddr)-65536, dataCount);
 
 		// Print line with checksum validation and CLEAR statement
-		fprintf(fd, gLoaderCode[8+4], checksum, startAddr);
+		fprintf(fd, gLoaderCode[baseLines+5], checksum, startAddr);
 
 		// Print the line with the SAVEM filename command
-		fprintf(fd, gLoaderCode[9+4], (const char *) coname, startAddr, endAddr-startAddr+1, entryAddr);
+		fprintf(fd, gLoaderCode[baseLines+6], (const char *) coname, startAddr, endAddr-startAddr+1, entryAddr);
 
 		// Finally print the line reporting the checksum error
-		fprintf(fd, gLoaderCode[10+4], checksum);
+		fprintf(fd, gLoaderCode[baseLines+7], checksum);
 	}
 	else
 	{
-		fprintf(fd, gLoaderCode[7], (const char *) coname, (float) inc, ((int) startAddr)-65536, dataCount);
+		fprintf(fd, gLoaderCode[baseLines], (const char *) coname, (float) inc, ((int) startAddr)-65536, dataCount);
 
 		// Print line with checksum validation and CLEAR statement
-		fprintf(fd, gLoaderCode[8], checksum, startAddr);
+		fprintf(fd, gLoaderCode[baseLines+1], checksum, startAddr);
 
 		// Print the line with the SAVEM filename command
-		fprintf(fd, gLoaderCode[9], (const char *) coname, startAddr, endAddr, entryAddr);
+		fprintf(fd, gLoaderCode[baseLines+2], (const char *) coname, startAddr, endAddr, entryAddr);
 
 		// Finally print the line reporting the checksum error
-		fprintf(fd, gLoaderCode[10], checksum);
+		fprintf(fd, gLoaderCode[baseLines+3], checksum);
 	}
 
 	// Now close the file and we're all done

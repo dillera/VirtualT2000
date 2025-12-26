@@ -50,8 +50,8 @@
 
 extern int gMidnight;
 
-#define COLOR_BG  		(gMidnight ? FL_BLACK : fl_rgb_color(192, 192, 192))
-#define COLOR_BG_INPUT  (gMidnight ? FL_BLACK : FL_WHITE)
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_BG_INPUT  (gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : FL_WHITE)
 #define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 
 void cb_VTPaperScroll(Fl_Widget *w, void * ptr)
@@ -1342,6 +1342,36 @@ void VTPSPaper::WriteDots()
 	if (count == 0)
 		return;
 
+	char     temp[count+1];
+	char		ch;
+	int		col = 0;
+	strcpy(temp, (const char *) m_dots);
+
+	while (count > 80)
+	{
+		ch = temp[col+80];
+		temp[col+80] = 0;
+		fprintf(m_pFd, "/%s X ", &temp[col]);
+		temp[col+80] = ch;
+		m_len += 5 + 80;
+		count -= 80;
+		col += 80;
+	}
+
+	// If More than 5 dots, write it as a string
+	if (count > 5)
+	{
+		fprintf(m_pFd, "/%s X ", &temp[col]);
+		m_len += 5 + count;
+	}
+	else
+	{
+		for (c = 0; c < count; c++)
+			fprintf(m_pFd, "%c ", temp[col + c]);
+		m_len += (c << 2);
+	}
+
+#if 0
 	// If More than 5 dots, write it as a string
 	if (count > 5)
 	{
@@ -1354,7 +1384,7 @@ void VTPSPaper::WriteDots()
 			fprintf(m_pFd, "%c ", m_dots[c]);
 		m_len += (c << 2);
 	}
-
+#endif
 	m_dots = "";
 }
 
@@ -2032,3 +2062,5 @@ int VTWinPrintPaper::CancelJob(void)
 
 // Endif for defining Windows Printer Paper
 #endif
+
+// vim: sw=3 ts=3 noet

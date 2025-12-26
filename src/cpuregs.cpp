@@ -76,6 +76,11 @@ extern volatile UINT64			cycles;
 void memory_monitor_cb(void);
 }
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
+
 // Menu item callback definitions
 static void cb_save_trace(Fl_Widget* w, void*);
 static void cb_clear_trace(Fl_Widget* w, void*);
@@ -1002,6 +1007,7 @@ void VTCpuRegs::activate_controls(void)
 	m_pStep->activate();
 	m_pStepOver->activate();
 	m_pRun->activate();
+	m_pFinish->activate();
 	m_pScroll->activate();
 
 	// Activate the edit fields to allow register updates
@@ -1126,6 +1132,30 @@ void debug_cpuregs_cb (int reason)
 					memory_monitor_cb();
 			}
 		}
+
+    // Test for Finish request
+    if (gcpuw->m_finishStack != 0)
+    {
+      // Test for a return op
+      if (SP > gcpuw->m_finishStack)
+      {
+        gcpuw->m_finishStack = 0;
+
+				gcpuw->activate_controls();
+				gStopped = 1;
+
+				// Clear 'step over' breakpoint
+				clear_trace();
+
+				// Scroll to bottom of window if needed
+				if (gcpuw->m_autoScroll)
+					gcpuw->ScrollToBottom();
+
+				// Ensure the memory window is refreshed if it's open
+				if (gmew != NULL)
+					memory_monitor_cb();
+      }
+    }
 	}
 
 	/* Trace this instruction */
@@ -1306,6 +1336,7 @@ void VTCpuRegs::deactivate_controls(void)
 	m_pStep->deactivate();
 	m_pStepOver->deactivate();
 	m_pRun->deactivate();
+	m_pFinish->deactivate();
 	m_pScroll->deactivate();
 
 	// Deactivate the edit fields to allow register updates
@@ -1452,6 +1483,30 @@ void cb_debug_run(Fl_Widget* w, void* pOpaque)
 
 	// Start the processor
 	gStopped = 0;
+  pCpuRegs->m_finishStack = 0;
+
+	// Redraw the trace in case real-time trace is off
+	gcpuw->redraw();
+}
+
+/*
+============================================================================
+Routine to handle Run button
+============================================================================
+*/
+void cb_debug_finish(Fl_Widget* w, void* pOpaque)
+{
+	VTCpuRegs*	pCpuRegs = (VTCpuRegs *) pOpaque;
+
+	// Deactivate the debug controls
+	pCpuRegs->deactivate_controls();
+
+	// Get Register updates
+	pCpuRegs->get_reg_edits();
+
+	// Start the processor
+	gStopped = 0;
+  pCpuRegs->m_finishStack = SP;
 
 	// Redraw the trace in case real-time trace is off
 	gcpuw->redraw();
@@ -2537,6 +2592,7 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 	m_selStart = -1;
 	m_selEnd = -1;
 	m_haveMouse = FALSE;
+	m_finishStack = 0;
 	for (c = 0; c < 5; c++)
 	{
 		m_breakAddr[c] = -1;
@@ -2548,153 +2604,215 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 	m_lastH = 0;
 
 	fl_font(FL_COURIER, m_fontSize);
+   color(COLOR_BG);
 	m_fontHeight = fl_height() + 1;
 
 	// Create a menu for the new window.
 	m_pMenu = new Fl_Menu_Bar(0, 0, x, MENU_HEIGHT-2);
 	m_pMenu->menu(gCpuRegs_menuitems);
+   m_pMenu->color(COLOR_BG);
+   m_pMenu->textcolor(COLOR_FG);
 
 	// Create static text boxes
 	Fl_Group* g1 = new Fl_Group(0, 2+MENU_HEIGHT, x, 170+MENU_HEIGHT-2);
 
 	o = new Fl_Box(FL_NO_BOX, 20, 20+MENU_HEIGHT, 50, 15, "PC");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 20, 45+MENU_HEIGHT, 50, 15, "SP");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 20, 70+MENU_HEIGHT, 50, 15, "B");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 20, 95+MENU_HEIGHT, 50, 15, "D");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 20, 120+MENU_HEIGHT, 50, 15, "H");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 
 	o = new Fl_Box(FL_NO_BOX, 120, 20+MENU_HEIGHT, 50, 15, "A");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 120, 70+MENU_HEIGHT, 50, 15, "C");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 120, 95+MENU_HEIGHT, 50, 15, "E");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 120, 120+MENU_HEIGHT, 50, 15, "L");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 
 	o = new Fl_Box(FL_NO_BOX, 220, 70+MENU_HEIGHT, 50, 15, "BC");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 220, 95+MENU_HEIGHT, 50, 15, "DE");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 220, 120+MENU_HEIGHT, 50, 15, "HL");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 220, 145+MENU_HEIGHT, 50, 15, "M");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
-
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 
 	// Program Counter edit box
 	m_pRegPC = new Fl_Input(50, 19+MENU_HEIGHT, 60, 20, "");
 	m_pRegPC->deactivate();
 	m_pRegPC->callback(cb_reg_pc_changed, this);
 	m_pRegPC->value("0x0000");
+	m_pRegPC->color(COLOR_BG);
+	m_pRegPC->textcolor(COLOR_FG);
 
 	// Accumulator Edit Box
 	m_pRegA = new Fl_Input(150, 19+MENU_HEIGHT, 60, 20, "");
 	m_pRegA->deactivate();
 	m_pRegA->value("0x00");
+	m_pRegA->color(COLOR_BG);
+	m_pRegA->textcolor(COLOR_BG);
 
 	// Stack Pointer edit box
 	m_pRegSP = new Fl_Input(50, 44+MENU_HEIGHT, 60, 20, "");
 	m_pRegSP->deactivate();
 	m_pRegSP->callback(cb_reg_sp_changed, this);
 	m_pRegSP->value("0x0000");
+	m_pRegSP->color(COLOR_BG);
+	m_pRegSP->textcolor(COLOR_BG);
 
 	// Create Flag checkboxes
 	// Sign flag
 	m_pSFlag = new Fl_Check_Button(223, 19+MENU_HEIGHT, 30, 20, "S");
 	m_pSFlag->deactivate();
+	m_pSFlag->labelcolor(COLOR_FG);
 
 	// Zero flag
 	m_pZFlag = new Fl_Check_Button(253, 19+MENU_HEIGHT, 30, 20, "Z");
 	m_pZFlag->deactivate();
+	m_pZFlag->labelcolor(COLOR_FG);
 
 	// Carry flag
 	m_pCFlag = new Fl_Check_Button(290, 19+MENU_HEIGHT, 30, 20, "C");
 	m_pCFlag->deactivate();
+	m_pCFlag->labelcolor(COLOR_FG);
 
 	// TS flag
 	m_pTSFlag = new Fl_Check_Button(148, 44+MENU_HEIGHT, 40, 20, "TS");
 	m_pTSFlag->deactivate();
+	m_pTSFlag->labelcolor(COLOR_FG);
 
 	// AC flag
 	m_pACFlag = new Fl_Check_Button(185, 44+MENU_HEIGHT, 40, 20, "AC");
 	m_pACFlag->deactivate();
+	m_pACFlag->labelcolor(COLOR_FG);
 
 	// Parity flag
 	m_pPFlag = new Fl_Check_Button(223, 44+MENU_HEIGHT, 30, 20, "P");
 	m_pPFlag->deactivate();
+	m_pPFlag->labelcolor(COLOR_FG);
 
 	// Overflow flag
 	m_pOVFlag = new Fl_Check_Button(253, 44+MENU_HEIGHT, 40, 20, "OV");
 	m_pOVFlag->deactivate();
+	m_pOVFlag->labelcolor(COLOR_FG);
 
 	// X flag
 	m_pXFlag = new Fl_Check_Button(290, 44+MENU_HEIGHT, 30, 20, "X");
 	m_pXFlag->deactivate();
+	m_pXFlag->labelcolor(COLOR_FG);
 
 	// Register B  Edit Box
 	m_pRegB = new Fl_Input(50, 69+MENU_HEIGHT, 60, 20, "");
 	m_pRegB->deactivate();
 	m_pRegB->callback(cb_reg_b_changed, this);
 	m_pRegB->value("0x00");
+	m_pRegB->color(COLOR_BG);
+	m_pRegB->textcolor(COLOR_BG);
 
 	// Register C Edit Box
 	m_pRegC = new Fl_Input(150, 69+MENU_HEIGHT, 60, 20, "");
 	m_pRegC->deactivate();
 	m_pRegC->callback(cb_reg_c_changed, this);
 	m_pRegC->value("0x00");
+	m_pRegC->color(COLOR_BG);
+	m_pRegC->textcolor(COLOR_BG);
 
 	// Register BC Edit Box
 	m_pRegBC = new Fl_Input(250, 69+MENU_HEIGHT, 60, 20, "");
 	m_pRegBC->deactivate();
 	m_pRegBC->callback(cb_reg_bc_changed, this);
 	m_pRegBC->value("0x0000");
+	m_pRegBC->color(COLOR_BG);
+	m_pRegBC->textcolor(COLOR_BG);
 
 	// Register D  Edit Box
 	m_pRegD = new Fl_Input(50, 94+MENU_HEIGHT, 60, 20, "");
 	m_pRegD->deactivate();
 	m_pRegD->callback(cb_reg_d_changed, this);
 	m_pRegD->value("0x00");
+	m_pRegD->color(COLOR_BG);
+	m_pRegD->textcolor(COLOR_BG);
 
 	// Register E Edit Box
 	m_pRegE = new Fl_Input(150, 94+MENU_HEIGHT, 60, 20, "");
 	m_pRegE->deactivate();
 	m_pRegE->callback(cb_reg_e_changed, this);
 	m_pRegE->value("0x00");
+	m_pRegE->color(COLOR_BG);
+	m_pRegE->textcolor(COLOR_BG);
 
 	// Register DE Edit Box
 	m_pRegDE = new Fl_Input(250, 94+MENU_HEIGHT, 60, 20, "");
 	m_pRegDE->deactivate();
 	m_pRegDE->callback(cb_reg_de_changed, this);
 	m_pRegDE->value("0x0000");
+	m_pRegDE->color(COLOR_BG);
+	m_pRegDE->textcolor(COLOR_BG);
 
 	// Register H  Edit Box
 	m_pRegH = new Fl_Input(50, 119+MENU_HEIGHT, 60, 20, "");
 	m_pRegH->deactivate();
 	m_pRegH->callback(cb_reg_h_changed, this);
 	m_pRegH->value("0x00");
+	m_pRegH->color(COLOR_BG);
+	m_pRegH->textcolor(COLOR_BG);
 
 	// Register L Edit Box
 	m_pRegL = new Fl_Input(150, 119+MENU_HEIGHT, 60, 20, "");
 	m_pRegL->deactivate();
 	m_pRegL->callback(cb_reg_l_changed, this);
 	m_pRegL->value("0x00");
+	m_pRegL->color(COLOR_BG);
+	m_pRegL->textcolor(COLOR_BG);
 
 	// Register HL Edit Box
 	m_pRegHL = new Fl_Input(250, 119+MENU_HEIGHT, 60, 20, "");
 	m_pRegHL->deactivate();
 	m_pRegHL->callback(cb_reg_hl_changed, this);
 	m_pRegHL->value("0x0000");
+	m_pRegHL->color(COLOR_BG);
+	m_pRegHL->textcolor(COLOR_BG);
 
 	// Register M Edit Box
 	m_pRegM = new Fl_Input(250, 144+MENU_HEIGHT, 60, 20, "");
 	m_pRegM->deactivate();
 	m_pRegM->value("0x00");
+	m_pRegM->color(COLOR_BG);
+	m_pRegM->textcolor(COLOR_BG);
 
 
 	strcpy(m_sPCfmt, "0x%04X");
@@ -2718,15 +2836,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg A
 		o = new Fl_Box(FL_NO_BOX, 410, 11+MENU_HEIGHT, 50, 15, "All");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pAllHex = new Fl_Round_Button(440, 10 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pAllHex->type(FL_RADIO_BUTTON);
 		m_pAllHex->callback(cb_reg_all_hex, this);
 		m_pAllHex->value(1);
+		m_pAllHex->labelcolor(COLOR_FG);
 
 		m_pAllDec  = new Fl_Round_Button(490, 10 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pAllDec->type(FL_RADIO_BUTTON);
 		m_pAllDec->callback(cb_reg_all_dec, this);
+		m_pAllDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2737,15 +2859,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg A
 		o = new Fl_Box(FL_NO_BOX, 340, 31+MENU_HEIGHT, 50, 15, "A");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pAHex = new Fl_Round_Button(370, 30 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pAHex->type(FL_RADIO_BUTTON);
 		m_pAHex->callback(cb_reg_a_hex, this);
 		m_pAHex->value(1);
+		m_pAHex->labelcolor(COLOR_FG);
 
 		m_pADec  = new Fl_Round_Button(420, 30 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pADec->type(FL_RADIO_BUTTON);
 		m_pADec->callback(cb_reg_a_dec, this);
+		m_pADec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2756,15 +2882,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg B
 		o = new Fl_Box(FL_NO_BOX, 340, 51+MENU_HEIGHT, 50, 15, "B");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pBHex = new Fl_Round_Button(370, 50 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pBHex->type(FL_RADIO_BUTTON);
 		m_pBHex->callback(cb_reg_b_hex, this);
 		m_pBHex->value(1);
+		m_pBHex->labelcolor(COLOR_FG);
 
 		m_pBDec  = new Fl_Round_Button(420, 50 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pBDec->type(FL_RADIO_BUTTON);
 		m_pBDec->callback(cb_reg_b_dec, this);
+		m_pBDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2775,15 +2905,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg C
 		o = new Fl_Box(FL_NO_BOX, 340, 71+MENU_HEIGHT, 50, 15, "C");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pCHex = new Fl_Round_Button(370, 70 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pCHex->type(FL_RADIO_BUTTON);
 		m_pCHex->callback(cb_reg_c_hex, this);
 		m_pCHex->value(1);
+		m_pCHex->labelcolor(COLOR_FG);
 
 		m_pCDec  = new Fl_Round_Button(420, 70 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pCDec->type(FL_RADIO_BUTTON);
 		m_pCDec->callback(cb_reg_c_dec, this);
+		m_pCDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2794,15 +2928,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg D
 		o = new Fl_Box(FL_NO_BOX, 340, 91+MENU_HEIGHT, 50, 15, "D");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pDHex = new Fl_Round_Button(370, 90 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pDHex->type(FL_RADIO_BUTTON);
 		m_pDHex->callback(cb_reg_d_hex, this);
 		m_pDHex->value(1);
+		m_pDHex->labelcolor(COLOR_FG);
 
 		m_pDDec  = new Fl_Round_Button(420, 90 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pDDec->type(FL_RADIO_BUTTON);
 		m_pDDec->callback(cb_reg_d_dec, this);
+		m_pDDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2813,15 +2951,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg E
 		o = new Fl_Box(FL_NO_BOX, 340, 111+MENU_HEIGHT, 50, 15, "E");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pEHex = new Fl_Round_Button(370, 110 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pEHex->type(FL_RADIO_BUTTON);
 		m_pEHex->callback(cb_reg_e_hex, this);
 		m_pEHex->value(1);
+		m_pEHex->labelcolor(COLOR_FG);
 
 		m_pEDec  = new Fl_Round_Button(420, 110 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pEDec->type(FL_RADIO_BUTTON);
 		m_pEDec->callback(cb_reg_e_dec, this);
+		m_pEDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2832,15 +2974,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg H
 		o = new Fl_Box(FL_NO_BOX, 340, 131+MENU_HEIGHT, 50, 15, "H");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pHHex = new Fl_Round_Button(370, 130 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pHHex->type(FL_RADIO_BUTTON);
 		m_pHHex->callback(cb_reg_h_hex, this);
 		m_pHHex->value(1);
+		m_pHHex->labelcolor(COLOR_FG);
 
 		m_pHDec  = new Fl_Round_Button(420, 130 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pHDec->type(FL_RADIO_BUTTON);
 		m_pHDec->callback(cb_reg_h_dec, this);
+		m_pHDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2851,15 +2997,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg L
 		o = new Fl_Box(FL_NO_BOX, 340, 151+MENU_HEIGHT, 50, 15, "L");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pLHex = new Fl_Round_Button(370, 150 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pLHex->type(FL_RADIO_BUTTON);
 		m_pLHex->callback(cb_reg_l_hex, this);
 		m_pLHex->value(1);
+		m_pLHex->labelcolor(COLOR_FG);
 
 		m_pLDec  = new Fl_Round_Button(420, 150 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pLDec->type(FL_RADIO_BUTTON);
 		m_pLDec->callback(cb_reg_l_dec, this);
+		m_pLDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2871,15 +3021,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg L
 		o = new Fl_Box(FL_NO_BOX, 490, 31+MENU_HEIGHT, 50, 15, "PC");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pPCHex = new Fl_Round_Button(520, 30 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pPCHex->type(FL_RADIO_BUTTON);
 		m_pPCHex->callback(cb_reg_pc_hex, this);
 		m_pPCHex->value(1);
+		m_pPCHex->labelcolor(COLOR_FG);
 
 		m_pPCDec  = new Fl_Round_Button(570, 30 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pPCDec->type(FL_RADIO_BUTTON);
 		m_pPCDec->callback(cb_reg_pc_dec, this);
+		m_pPCDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2890,15 +3044,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg L
 		o = new Fl_Box(FL_NO_BOX, 490, 51+MENU_HEIGHT, 50, 15, "SP");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pSPHex = new Fl_Round_Button(520, 50 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pSPHex->type(FL_RADIO_BUTTON);
 		m_pSPHex->callback(cb_reg_sp_hex, this);
 		m_pSPHex->value(1);
+		m_pSPHex->labelcolor(COLOR_FG);
 
 		m_pSPDec  = new Fl_Round_Button(570, 50 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pSPDec->type(FL_RADIO_BUTTON);
 		m_pSPDec->callback(cb_reg_sp_dec, this);
+		m_pSPDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2909,15 +3067,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg L
 		o = new Fl_Box(FL_NO_BOX, 490, 71+MENU_HEIGHT, 50, 15, "BC");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pBCHex = new Fl_Round_Button(520, 70 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pBCHex->type(FL_RADIO_BUTTON);
 		m_pBCHex->callback(cb_reg_bc_hex, this);
 		m_pBCHex->value(1);
+		m_pBCHex->labelcolor(COLOR_FG);
 
 		m_pBCDec  = new Fl_Round_Button(570, 70 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pBCDec->type(FL_RADIO_BUTTON);
 		m_pBCDec->callback(cb_reg_bc_dec, this);
+		m_pBCDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2928,15 +3090,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg L
 		o = new Fl_Box(FL_NO_BOX, 490, 91+MENU_HEIGHT, 50, 15, "DE");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pDEHex = new Fl_Round_Button(520, 90 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pDEHex->type(FL_RADIO_BUTTON);
 		m_pDEHex->callback(cb_reg_de_hex, this);
 		m_pDEHex->value(1);
+		m_pDEHex->labelcolor(COLOR_FG);
 
 		m_pDEDec  = new Fl_Round_Button(570, 90 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pDEDec->type(FL_RADIO_BUTTON);
 		m_pDEDec->callback(cb_reg_de_dec, this);
+		m_pDEDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2947,15 +3113,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg HL
 		o = new Fl_Box(FL_NO_BOX, 490, 111+MENU_HEIGHT, 50, 15, "HL");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pHLHex = new Fl_Round_Button(520, 110 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pHLHex->type(FL_RADIO_BUTTON);
 		m_pHLHex->callback(cb_reg_hl_hex, this);
 		m_pHLHex->value(1);
+		m_pHLHex->labelcolor(COLOR_FG);
 
 		m_pHLDec  = new Fl_Round_Button(570, 110 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pHLDec->type(FL_RADIO_BUTTON);
 		m_pHLDec->callback(cb_reg_hl_dec, this);
+		m_pHLDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2966,15 +3136,19 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 		// Display format for Reg HL
 		o = new Fl_Box(FL_NO_BOX, 490, 131+MENU_HEIGHT, 50, 15, "M");
 		o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 
 		m_pMHex = new Fl_Round_Button(520, 130 + MENU_HEIGHT, 50, 20, "Hex");
 		m_pMHex->type(FL_RADIO_BUTTON);
 		m_pMHex->callback(cb_reg_m_hex, this);
 		m_pMHex->value(1);
+		m_pMHex->labelcolor(COLOR_FG);
 
 		m_pMDec  = new Fl_Round_Button(570, 130 + MENU_HEIGHT, 50, 20, "Dec");
 		m_pMDec->type(FL_RADIO_BUTTON);
 		m_pMDec->callback(cb_reg_m_dec, this);
+		m_pMDec->labelcolor(COLOR_FG);
 		m_g->end();
 	}
 
@@ -2986,6 +3160,8 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 	// Create Instruction Trace Text Boxes
 	o = new Fl_Box(FL_NO_BOX, 20, 180+MENU_HEIGHT, 50, 15, "Instruction Trace");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pTraceBox = new Fl_Box(FL_DOWN_BOX, 20, 200+MENU_HEIGHT, 530-CPUREGS_TRACE_SCROLL_W, 124, "");
 
 	// Create scroll bar for trace data
@@ -3008,10 +3184,13 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 	m_pDisableTrace = new Fl_Check_Button(200, 180+MENU_HEIGHT, 180, 20, "Disable Real-time Trace");
 	m_pDisableTrace->value(gDisableRealtimeTrace);
 	m_pDisableTrace->callback(cb_disable_realtime_trace, this);
+	m_pDisableTrace->labelcolor(COLOR_FG);
 
 	// Create Stack Box
 	o = new Fl_Box(FL_NO_BOX, 560, 180+MENU_HEIGHT, 50, 20, "Stack");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pStackBox = new Fl_Box(FL_DOWN_BOX, 560, 200+MENU_HEIGHT, 65, 124, "");
 
 	// Create a text box to show the selected RAM bank
@@ -3022,40 +3201,58 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 	// Create Breakpoint edit boxes
 	o = new Fl_Box(FL_NO_BOX, 20, 390, 100, 15, "Breakpoints:");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 
 	// Breakpoint 1
 	o = new Fl_Box(FL_NO_BOX, 120, 375, 60, 15, "F1");
 	o->align(FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pBreak1 = new Fl_Input(120, 390, 60, 20, "");
 	m_pBreak1->deactivate();
 	m_pBreak1->value("");
+	m_pBreak1->color(COLOR_BG);
+	m_pBreak1->textcolor(COLOR_FG);
 	m_pBreakDisable1 = new Fl_Check_Button(125, 410, 40, 20, "Off");
 	m_pBreakDisable1->deactivate();
 
 	// Breakpoint 2
 	o = new Fl_Box(FL_NO_BOX, 200, 375, 60, 15, "F2");
 	o->align(FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pBreak2 = new Fl_Input(200, 390, 60, 20, "");
 	m_pBreak2->deactivate();
 	m_pBreak2->value("");
+	m_pBreak2->color(COLOR_BG);
+	m_pBreak2->textcolor(COLOR_FG);
 	m_pBreakDisable2 = new Fl_Check_Button(205, 410, 40, 20, "Off");
 	m_pBreakDisable2->deactivate();
 
 	// Breakpoint 3
 	o = new Fl_Box(FL_NO_BOX, 280, 375, 60, 15, "F3");
 	o->align(FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pBreak3 = new Fl_Input(280, 390, 60, 20, "");
 	m_pBreak3->deactivate();
 	m_pBreak3->value("");
+	m_pBreak3->color(COLOR_BG);
+	m_pBreak3->textcolor(COLOR_FG);
 	m_pBreakDisable3 = new Fl_Check_Button(285, 410, 40, 20, "Off");
 	m_pBreakDisable3->deactivate();
 
 	// Breakpoint 4
 	o = new Fl_Box(FL_NO_BOX, 360, 375, 60, 15, "F4");
 	o->align(FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pBreak4 = new Fl_Input(360, 390, 60, 20, "");
 	m_pBreak4->deactivate();
 	m_pBreak4->value("");
+	m_pBreak4->color(COLOR_BG);
+	m_pBreak4->textcolor(COLOR_FG);
 	m_pBreakDisable4 = new Fl_Check_Button(365, 410, 40, 20, "Off");
 	m_pBreakDisable4->deactivate();
 
@@ -3074,34 +3271,52 @@ VTCpuRegs::VTCpuRegs(int x, int y, const char *title) :
 
 	m_pDebugInts = new Fl_Check_Button(465, 375, 90, 20, "Debug ISRs");
 	m_pDebugInts->value(gDebugInts);
+	m_pDebugInts->labelcolor(COLOR_FG);
 	m_pDebugInts->callback(cb_debugInts, this);
 
 	m_pAutoScroll = new Fl_Check_Button(465, 395, 80, 20, "Auto Scroll");
 	m_pAutoScroll->value(m_autoScroll);
+	m_pAutoScroll->labelcolor(COLOR_FG);
 	m_pAutoScroll->callback(cb_autoscroll, this);
 
 	m_pSaveBreak = new Fl_Check_Button(465, 415, 120, 20, "Save Breakpoints");
 	m_pSaveBreak->value(m_saveBreakpoints);
+	m_pSaveBreak->labelcolor(COLOR_FG);
 	m_pSaveBreak->callback(cb_saveBreakpoints, this);
 
 	// Create Stop button
 	m_pStop = new Fl_Button(30, 445, 80, 25, "Stop");
 	m_pStop->callback(cb_debug_stop, this);
+	m_pStop->color(COLOR_BG);
+	m_pStop->labelcolor(COLOR_FG);
 
 	// Create Step button
 	m_pStep = new Fl_Button(130, 445, 80, 25, "Step");
 	m_pStep->deactivate();
 	m_pStep->callback(cb_debug_step, this);
+	m_pStep->color(COLOR_BG);
+	m_pStep->labelcolor(COLOR_FG);
 
 	// Create Step button
 	m_pStepOver = new Fl_Button(230, 445, 100, 25, "Step Over");
 	m_pStepOver->deactivate();
 	m_pStepOver->callback(cb_debug_step_over, this);
+	m_pStepOver->color(COLOR_BG);
+	m_pStepOver->labelcolor(COLOR_FG);
 
 	// Create Run button
 	m_pRun = new Fl_Button(350, 445, 80, 25, "Run");
 	m_pRun->deactivate();
 	m_pRun->callback(cb_debug_run, this);
+	m_pRun->color(COLOR_BG);
+	m_pRun->labelcolor(COLOR_FG);
+
+	// Create Run button
+	m_pFinish = new Fl_Button(450, 445, 80, 25, "Finish");
+	m_pFinish->deactivate();
+	m_pFinish->callback(cb_debug_finish, this);
+	m_pFinish->color(COLOR_BG);
+	m_pFinish->labelcolor(COLOR_FG);
 
 	resizable(resize_box);
 
@@ -3128,7 +3343,7 @@ void VTCpuRegs::draw(void)
 	make_current();
 
 #ifdef WIN32
-	Fl_Window::draw();
+	Fl_Double_Window::draw();
 #else
 	Fl_Window::draw();
 #endif
@@ -3742,12 +3957,16 @@ void cb_setup_trace(Fl_Widget* w, void* pOpaque)
 
 	/* Create a new window for the trace configuration */
 	pWin = new Fl_Window(300, 200, "Trace Configuration");
+	pWin->color(COLOR_BG);
 
 	/* Create input field for trace depth */
 	b = new Fl_Box(20, 20, 100, 20, "Trace Depth");
 	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	b->labelcolor(COLOR_FG);
 	p.pTraceDepth = new Fl_Input(120, 20, 80, 20, "");
 	p.pTraceDepth->align(FL_ALIGN_LEFT);
+	p.pTraceDepth->color(COLOR_BG);
+	p.pTraceDepth->textcolor(COLOR_FG);
 	sprintf(p.sDepth, "%d", gcpuw->m_traceCount);
 	p.pTraceDepth->value(p.sDepth);
 	b = new Fl_Box(210, 20, 100, 20, "64M max");
@@ -3756,31 +3975,41 @@ void cb_setup_trace(Fl_Widget* w, void* pOpaque)
 	/* Create input field for font size */
 	b = new Fl_Box(20, 50, 100, 20, "Font Size");
 	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	b->labelcolor(COLOR_FG);
 	p.pFontSize = new Fl_Input(120, 50, 60, 20, "");
 	p.pFontSize->align(FL_ALIGN_LEFT);
+	p.pFontSize->color(COLOR_BG);
+	p.pFontSize->textcolor(COLOR_FG);
 	sprintf(p.sFontSize, "%d", gcpuw->m_fontSize);
 	p.pFontSize->value(p.sFontSize);
 
 	/* Create checkbox for hilight style */
 	p.pInverseHilight = new Fl_Check_Button(20, 80, 190, 20, "Inverse Video Hilight");
 	p.pInverseHilight->value(gcpuw->m_inverseHilight);
+	p.pInverseHilight->labelcolor(COLOR_FG);
 
 	/* Create checkbox for 16-bit register style */
 	p.pShowAs16Bit = new Fl_Check_Button(20, 100, 200, 20, "Show registers as 16 bit");
 	p.pShowAs16Bit->value(gcpuw->m_showAs16Bit);
+	p.pShowAs16Bit->labelcolor(COLOR_FG);
 
 	/* Create checkbox for 16-bit register style */
 	p.pColorHilight = new Fl_Check_Button(20, 120, 200, 20, "Color syntax hilighting");
 	p.pColorHilight->value(gcpuw->m_colorSyntaxHilight);
+	p.pColorHilight->labelcolor(COLOR_FG);
 
 	// Cancel button
     { Fl_Button* o = new Fl_Button(80, 160, 60, 30, "Cancel");
       o->callback((Fl_Callback*) cb_setupdlg_cancel);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
 
 	// OK button
     { Fl_Return_Button* o = new Fl_Return_Button(160, 160, 60, 30, "OK");
       o->callback((Fl_Callback*) cb_setupdlg_OK, &p);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
 
 	// Loop until user presses OK or Cancel
@@ -3791,3 +4020,5 @@ void cb_setup_trace(Fl_Widget* w, void* pOpaque)
 	// Delete the window
 	delete pWin;
 }
+
+// vim: noet ts=4 sw=4

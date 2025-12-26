@@ -66,6 +66,11 @@ extern "C"
 extern	uchar			gMsplanROM[32768];	/* MSPLAN ROM T200 Only */
 }
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
+
 // Declare extern functions
 void cb_Ide(Fl_Widget* w, void*) ;
 void set_text_size(int t);
@@ -325,15 +330,21 @@ Class constructor for VTDisWhat
 VTDisWhat::VTDisWhat(int x, int y, const char *title) :
 	Fl_Window(x, y, title)
 {
+	color(COLOR_BG);
+
 	// Create items on the dialog
 	m_pDisRom = new Fl_Round_Button(20, 20, 60, 20, "ROM");
 	m_pDisRom->type(FL_RADIO_BUTTON);
 	m_pDisRom->callback(CbRadioROM, this);
 	m_pDisRom->value(1);
+	m_pDisRom->labelcolor(COLOR_FG);
 
 	// Create a selection box for the ROM to disassemble
 	m_whichRom = new Fl_Choice(140, 20, 130, 20, "");
 	m_whichRom->add("Main ROM");
+	m_whichRom->color(COLOR_BG);
+	m_whichRom->labelcolor(COLOR_BG);
+	m_whichRom->textcolor(COLOR_FG);
 
 	// Add other ROMs based on the current model
 	if (gModel == MODEL_T200)
@@ -351,32 +362,46 @@ VTDisWhat::VTDisWhat(int x, int y, const char *title) :
 	m_pDisTargetCo = new Fl_Round_Button(20, 50, 100, 20, "Target .CO");
 	m_pDisTargetCo->type(FL_RADIO_BUTTON);
 	m_pDisTargetCo->callback(CbRadioTargetCO, this);
+	m_pDisTargetCo->labelcolor(COLOR_FG);
 
 	// Create a selection box for target .CO files
 	m_whichCO = new Fl_Choice(140, 50, 130, 20, "");
 	m_whichCO->deactivate();
+	m_whichCO->color(COLOR_BG);
+	m_whichCO->labelcolor(COLOR_BG);
+	m_whichCO->textcolor(COLOR_FG);
 	PopulateTargetFiles();
 
 	// Create a radio button to select external host file
 	m_pDisHostFile = new Fl_Round_Button(20, 80, 100, 20, "Host file");
 	m_pDisHostFile->type(FL_RADIO_BUTTON);
 	m_pDisHostFile->callback(CbRadioHostFile, this);
+	m_pDisHostFile->labelcolor(COLOR_FG);
 
 	// Create an edit field and browse button for the host filename
 	m_sHostFile[0] = '\0';
 	m_pHostFilename = new Fl_Input(140, 80, 220, 20, "");
 	m_pHostFilename->deactivate();
+	m_pHostFilename->color(COLOR_BG);
+	m_pHostFilename->textcolor(COLOR_FG);
 	m_pHostFileBrowse = new Fl_Button(160, 105, 80, 20, "Browse");
 	m_pHostFileBrowse->callback(CbHostFileBrowse, this);
 	m_pHostFileBrowse->deactivate();
+	m_pHostFileBrowse->labelcolor(COLOR_FG);
+	m_pHostFileBrowse->color(COLOR_BG);
+	m_pHostFileBrowse->labelcolor(COLOR_FG);
 
 	// Create a Cancel button
 	Fl_Button* o = new Fl_Button(100, 160, 60, 30, "Cancel");
 	o->callback(CbCancel, this);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 
 	// OK button
 	Fl_Return_Button* ro = new Fl_Return_Button(200, 160, 60, 30, "OK");
 	ro->callback(CbOkay, this);
+	ro->color(COLOR_BG);
+	ro->labelcolor(COLOR_FG);
 }
 
 /*
@@ -703,6 +728,8 @@ void disassembler_cb(Fl_Widget* w, void*)
 		// Create a menu for the new window.
 		Fl_Menu_Bar *m = new Fl_Menu_Bar(0, 0, wx, MENU_HEIGHT-2);
 		m->menu(gDis_menuitems);
+		m->color(COLOR_BG);
+		m->textcolor(COLOR_FG);
 
 		// Create a Text Editor to show/edit the disassembled text
 		My_Text_Editor* td = new Fl_Multi_Edit_Window(0, MENU_HEIGHT, wx, wy-MENU_HEIGHT);
@@ -814,11 +841,11 @@ VTDis::~VTDis()
 {
 	delete m_pTd;
 
-    if (m_pTextViewer != NULL)
-    {
-        delete m_pTextViewer->buffer();
-        delete m_pTextViewer;
-    }
+	if (m_pTextViewer != NULL)
+	{
+		delete m_pTextViewer->buffer();
+//		delete m_pTextViewer;
+ 	}
 
 	// Delete the find dialog
 	if (m_pFindDlg != NULL)
@@ -2489,51 +2516,56 @@ void cb_setup(Fl_Widget* w, void* pOpaque)
 
 	/* Create a new window for the trace configuration */
 	pWin = new Fl_Window(300, 230, "Disassembler Setup");
-
-	/* Create input field for trace depth */
-//	b = new Fl_Box(20, 20, 100, 20, "Disassembly Depth");
-//	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
-//	p.pDepth = new Fl_Input(160, 20, 80, 20, "");
-//	p.pDepth->align(FL_ALIGN_LEFT);
-//	sprintf(p.sDepth, "%d", gpDis->m_disassemblyDepth);
-//	p.pDepth->value(p.sDepth);
+	pWin->color(COLOR_BG);
 
 	/* Create input field for font size */
 	b = new Fl_Box(20, 20, 100, 20, "Font Size");
 	b->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	b->labelcolor(COLOR_FG);
 	p.pFontSize = new Fl_Input(120, 20, 60, 20, "");
 	p.pFontSize->align(FL_ALIGN_LEFT);
+	p.pFontSize->color(COLOR_BG);
+	p.pFontSize->textcolor(COLOR_FG);
 	sprintf(p.sFontSize, "%d", gpDis->m_fontSize);
 	p.pFontSize->value(p.sFontSize);
 
 	/* Create checkbox for hilight style */
 	p.pInverseHilight = new Fl_Check_Button(20, 60, 190, 20, "Black background");
 	p.pInverseHilight->value(gpDis->m_blackBackground);
+	p.pInverseHilight->labelcolor(COLOR_FG);
 
 	/* Create checkbox for 16-bit register style */
 	p.pColorHilight = new Fl_Check_Button(20, 80, 200, 20, "Color syntax hilighting");
 	p.pColorHilight->value(gpDis->m_colorHilight);
+	p.pColorHilight->labelcolor(COLOR_FG);
 
 	/* Create checkbox for 16-bit register style */
 	p.pOldSchool = new Fl_Check_Button(20, 100, 200, 20, "Old-school disassembly");
 	p.pOldSchool->value(gpDis->m_oldSchool);
+	p.pOldSchool->labelcolor(COLOR_FG);
 
 	/* Create a checkbox to make opcodes lowercase */
 	p.pOpcodeLowercase = new Fl_Check_Button(20, 120, 200, 20, "Make opcode lowercase");
 	p.pOpcodeLowercase->value(gpDis->m_opcodesLowercase);
+	p.pOpcodeLowercase->labelcolor(COLOR_FG);
 
 	/* Create a checkbox to include opcodes */
 	p.pIncludeOpcodes = new Fl_Check_Button(20, 140, 200, 20, "Show opcode values");
 	p.pIncludeOpcodes->value(gpDis->m_includeOpcodes);
+	p.pIncludeOpcodes->labelcolor(COLOR_FG);
 
 	// Cancel button
     { Fl_Button* o = new Fl_Button(80, 190, 60, 30, "Cancel");
       o->callback((Fl_Callback*) cb_setupdlg_cancel);
+      o->color(COLOR_BG);
+      o->labelcolor(COLOR_FG);
     }
 
 	// OK button
     { Fl_Return_Button* o = new Fl_Return_Button(160, 190, 60, 30, "OK");
       o->callback((Fl_Callback*) cb_setupdlg_OK, &p);
+      o->color(COLOR_BG);
+      o->labelcolor(COLOR_FG);
     }
 
 	// Loop until user presses OK or Cancel
@@ -2614,41 +2646,58 @@ VTDisFindDlg::VTDisFindDlg(class VTDis* pParent)
 {
 	// Create Find What combo list
 	m_pFindDlg = new Fl_Window(400, 300, "Find");
+	m_pFindDlg->color(COLOR_BG);
 	Fl_Box *o = new Fl_Box(20, 10, 100, 25, "Find what:");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pFind = new Flu_Combo_List(20, 35, 360, 25, "");
 	m_pFind->align(FL_ALIGN_LEFT);
 	m_pFind->input_callback(cb_find_next, pParent);
+	m_pFind->set_colors(COLOR_BG, COLOR_FG);
 	m_pFindDlg->resizable(m_pFind);
 	m_pFindDlg->callback(cb_find_close, this);
 
 	// Create Find In choice box
 	o = new Fl_Box(20, 70, 100, 20, "Find in:");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pFindIn = new Fl_Choice(20, 95, 360, 25, "");
 	m_pFindIn->add("Current Window");
 	m_pFindIn->add("Current Selection");
 	m_pFindIn->value(0);
+	m_pFindIn->color(COLOR_BG);
+	m_pFindIn->labelcolor(COLOR_FG);
+	m_pFindIn->textcolor(COLOR_FG);
 	m_pFindDlg->resizable(m_pFindIn);
 
 	o = new Fl_Box(20, 135, 360, 110, "Find options");
 	o->box(FL_ENGRAVED_BOX);
 	o->labeltype(FL_ENGRAVED_LABEL);
 	o->align(FL_ALIGN_TOP_LEFT | FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pFindDlg->resizable(o);
 
 	m_pBackward = new Fl_Check_Button(40, 160, 120, 25, "Search backward");
+	m_pBackward->labelcolor(COLOR_FG);
 	m_pMatchCase = new Fl_Check_Button(40, 185, 100, 25, "Match case");
+	m_pMatchCase->labelcolor(COLOR_FG);
 	m_pWholeWord = new Fl_Check_Button(40, 210, 140, 25, "Match whole word");
+	m_pWholeWord->labelcolor(COLOR_FG);
 
 	o = new Fl_Box(20, 250, 50, 45, "");
+	o->color(COLOR_BG);
 	m_pFindDlg->resizable(o);
 
 	m_pNext = new Flu_Return_Button(160, 255, 100, 25, "Find Next");
 	m_pNext->callback(cb_find_next, pParent);
+	m_pNext->color(COLOR_BG);
+	m_pNext->labelcolor(COLOR_FG);
 
 	m_pCancel = new Flu_Button(280, 255, 100, 25, "Close");
 	m_pCancel->callback(cb_find_close, this);
+	m_pCancel->color(COLOR_BG);
+	m_pCancel->labelcolor(COLOR_FG);
 	o = new Fl_Box(20, 295, 360, 2, "");
 	m_pFindDlg->resizable(o);
 
@@ -2658,3 +2707,6 @@ VTDisFindDlg::VTDisFindDlg(class VTDis* pParent)
 
 	m_pParent = pParent;
 }
+
+// vim: noet sw=4 ts=4
+

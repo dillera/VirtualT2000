@@ -40,8 +40,12 @@ void Flu_DND_Event :: clear()
   objUnderMouse = NULL;
   dragging = false;
   exit = false;
-  if(_text) free(_text); _text = 0;
-  if(_dataType) free(_dataType); _dataType = 0;
+  if(_text)
+    free(_text);
+  _text = 0;
+  if(_dataType)
+    free(_dataType);
+  _dataType = 0;
   _data = 0;
   _grab_x = _grab_y = _drop_x = _drop_y = 0;
 }

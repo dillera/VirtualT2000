@@ -123,6 +123,7 @@ int						gMaintCount = 65536;
 int						gOsDelay = 0;
 int						gNoGUI = 0;
 int						gRemoteSwitchModel = -1;
+char			       *gScript = NULL;
 
 //Added J. VERNET
 char					path[512];
@@ -1290,8 +1291,8 @@ int process_args(int argc, char **argv)
 
 	for (i = 0; i < argc; i++)
 	{
-		// Seach for trace flag
-		if (!strcmp(argv[i], "-t"))
+		// Seach for trace log flag
+		if (!strcmp(argv[i], "-l"))
 		{
 			trace = 1;				/* Turn on trace mode */
 			tracefile = fopen("trace.txt", "w+");

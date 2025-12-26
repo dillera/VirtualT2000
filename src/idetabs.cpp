@@ -66,7 +66,7 @@ static void cb_tab_file_sel(Fl_Widget* w, void* sel)
 void cb_idetabs(Fl_Widget* w, void *args)
 {
 	Fl_Ide_Tabs*	pTabs;
-	int             x, count, newvalue;
+	int             x, count, newvalue = 0;
 
 	// Test for closure event
 	if (args == (void *) FL_IDE_TABS_CLOSE)
@@ -177,7 +177,7 @@ void Fl_Ide_Tabs::draw()
 	if (m_hasMoreButton)
 		tabLeftX -= H2+1;
 
-	if (H >= 0)
+    if (H >= 0)
 		//draw_box(box(), x()+2, H2-5, tabLeftX, 10, selection_color());
 		fl_rectf(x()+2, H2-5, tabLeftX, 10, selection_color());
 	else

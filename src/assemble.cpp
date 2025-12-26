@@ -5068,7 +5068,7 @@ int VTAssembler::InvalidRelocation(CRpnEquation *pEq, char &rel_mask,
 	if (sameseg && (rel_mask == 1 || rel_mask == 2 || rel_mask == 4))
 		rel_mask = 0;
 
-	return invalid;
+    return invalid;
 }
 
 /*
@@ -5870,7 +5870,7 @@ void VTAssembler::CalcIncludeDirs(void)
 		pToken = strtok(NULL, ",;");
 	}
 
-	delete pStr;
+	delete[] pStr;
 }
 
 CSegment::CSegment(const char *name, int type, CModule* initialMod)
@@ -5976,3 +5976,4 @@ CMacro::~CMacro()
 	}
 }
 
+// vim: sw=4 ts=4

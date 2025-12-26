@@ -404,7 +404,7 @@ void load_file_to_mem(const char *filename, int address)
 		}
 
 		// Free the memory
-		delete buffer;
+		delete[] buffer;
 	}
 	else
 	{
@@ -433,7 +433,7 @@ void load_file_to_mem(const char *filename, int address)
 			}
 			fclose(fd);
 
-			delete buffer;
+			delete[] buffer;
 		}
 	}
 }
@@ -475,7 +475,7 @@ void save_mem_to_file(const char *filename, int address, int count, int save_as_
 			fwrite(buffer, count, 1, fd);
 			fclose(fd);
 
-			delete buffer;
+			delete[] buffer;
 		}
 	}
 }
@@ -666,31 +666,31 @@ void cb_load(Fl_Widget* w, void*)
 	b->callback(load_cancelButton_cb);
 
 	if (gMidnight)
-  {
-		gDialog.pWin->color(FL_BLACK);
+	{
+		gDialog.pWin->color(fl_rgb_color(0x17, 0x1d, 0x20));
 
-		gDialog.pBrowse->color(FL_BLACK);
+		gDialog.pBrowse->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pBrowse->labelcolor(FL_WHITE);
 
-		gDialog.pFilename->color(FL_BLACK);
+		gDialog.pFilename->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pFilename->textcolor(FL_WHITE);
 		gDialog.pFilename->cursor_color(FL_WHITE);
 
-		gDialog.pBytes->color(FL_BLACK);
+		gDialog.pBytes->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pBytes->labelcolor(FL_WHITE);
 
-		gDialog.pStartAddr->color(FL_BLACK);
+		gDialog.pStartAddr->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pStartAddr->textcolor(FL_WHITE);
 		gDialog.pStartAddr->cursor_color(FL_WHITE);
 
-		gDialog.pEndAddr->color(FL_BLACK);
+		gDialog.pEndAddr->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pEndAddr->labelcolor(FL_WHITE);
 
-    rb->color(FL_BLACK);
-    rb->labelcolor(FL_WHITE);
-    b->color(FL_BLACK);
-    b->labelcolor(FL_WHITE);
-  }
+		rb->color(fl_rgb_color(0x17, 0x1d, 0x20));
+		rb->labelcolor(FL_WHITE);
+		b->color(fl_rgb_color(0x17, 0x1d, 0x20));
+		b->labelcolor(FL_WHITE);
+	}
 
 	gDialog.pWin->set_modal();
 
@@ -846,33 +846,33 @@ void cb_save_memory(Fl_Widget* w, void*)
 
 	if (gMidnight)
 	{
-		gDialog.pWin->color(FL_BLACK);
+		gDialog.pWin->color(fl_rgb_color(0x17, 0x1d, 0x20));
 
 		gDialog.pHex->labelcolor(FL_WHITE);
 		gDialog.pBin->labelcolor(FL_WHITE);
 
-		gDialog.pBrowse->color(FL_BLACK);
+		gDialog.pBrowse->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pBrowse->labelcolor(FL_WHITE);
 
-		gDialog.pFilename->color(FL_BLACK);
+		gDialog.pFilename->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pFilename->textcolor(FL_WHITE);
 		gDialog.pFilename->cursor_color(FL_WHITE);
 
-		gDialog.pStartAddr->color(FL_BLACK);
+		gDialog.pStartAddr->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pStartAddr->textcolor(FL_WHITE);
 		gDialog.pStartAddr->cursor_color(FL_WHITE);
 
-		gDialog.pEndSaveAddr->color(FL_BLACK);
+		gDialog.pEndSaveAddr->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pEndSaveAddr->labelcolor(FL_WHITE);
 		gDialog.pEndSaveAddr->cursor_color(FL_WHITE);
 
-		gDialog.pSaveLen->color(FL_BLACK);
+		gDialog.pSaveLen->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gDialog.pSaveLen->labelcolor(FL_WHITE);
 		gDialog.pSaveLen->cursor_color(FL_WHITE);
 
-		rb->color(FL_BLACK);
+		rb->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		rb->labelcolor(FL_WHITE);
-		b->color(FL_BLACK);
+		b->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		b->labelcolor(FL_WHITE);
 	}
 
@@ -1047,14 +1047,14 @@ void cb_MemoryEditor (Fl_Widget* pW, void*)
 
 	if (gMidnight)
 	{
-		gmew->color(FL_BLACK);
-		memedit_ctrl.pMenu->color(FL_BLACK);
+		gmew->color(fl_rgb_color(0x17, 0x1d, 0x20));
+		memedit_ctrl.pMenu->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		memedit_ctrl.pMenu->textcolor(FL_WHITE);
-		memedit_ctrl.pTile->color(FL_BLACK);
-		memedit_ctrl.pTopPane->color(FL_BLACK);
-		memedit_ctrl.pRegion->color(FL_BLACK);
+		memedit_ctrl.pTile->color(fl_rgb_color(0x17, 0x1d, 0x20));
+		memedit_ctrl.pTopPane->color(fl_rgb_color(0x17, 0x1d, 0x20));
+		memedit_ctrl.pRegion->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		memedit_ctrl.pRegion->textcolor(FL_WHITE);
-		memedit_ctrl.pMemRange->color(FL_BLACK);
+		memedit_ctrl.pMemRange->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		memedit_ctrl.pMemRange->textcolor(FL_WHITE);
 		memedit_ctrl.pMemRange->cursor_color(FL_WHITE);
 	}
@@ -1096,7 +1096,7 @@ void cb_MemoryEditor (Fl_Widget* pW, void*)
 
 	if (gMidnight)
 	{
-		memedit_ctrl.pBottomPane->color(FL_BLACK);
+		memedit_ctrl.pBottomPane->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		o = new Fl_Box(7, 0, w-20-2, 350-MENU_HEIGHT+15);
 		o->box(FL_THIN_DOWN_BOX);
 		o->color(FL_WHITE);
@@ -1711,7 +1711,7 @@ void T100_MemEditor::UpdateDispMem(void)
 	int				count, c;
 	unsigned char	mem[8192];
 	int				xpos, ypos, selWidth, addrBase;
-	char			string[6];
+	char			string[16];
 	int				modified = 0;
 	int				linesVisible;
 
@@ -3657,7 +3657,7 @@ void MemoryEditor_LoadPrefs(void)
 			memedit_ctrl.pWatchTable->WatchVarsString(pVarText);
 
 			// Now delete the string
-			delete pVarText;
+			delete[] pVarText;
 		}
 	}
 
@@ -4236,22 +4236,22 @@ void cb_setup_memedit(Fl_Widget* w, void* pOpaque)
 
 	if (gMidnight)
 	{
-		pWin->color(FL_BLACK);
+		pWin->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		b->labelcolor(FL_WHITE);
-		p.pFontSize->color(FL_BLACK);
+		p.pFontSize->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		p.pFontSize->textcolor(FL_WHITE);
 		p.pFontSize->cursor_color(FL_WHITE);
-		p.pBold->color(FL_BLACK);
+		p.pBold->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		p.pBold->labelcolor(FL_WHITE);
-		p.pBlackBackground->color(FL_BLACK);
+		p.pBlackBackground->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		p.pBlackBackground->labelcolor(FL_WHITE);
-		p.pColorHilight->color(FL_BLACK);
+		p.pColorHilight->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		p.pColorHilight->labelcolor(FL_WHITE);
 		p.pMarkerForeground->labelcolor(FL_WHITE);
 		p.pMarkerBackground->labelcolor(FL_WHITE);
 		p.pSelectedForeground->labelcolor(FL_WHITE);
 		p.pSelectedBackground->labelcolor(FL_WHITE);
-		p.pDefaults->color(FL_BLACK);
+		p.pDefaults->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		p.pDefaults->labelcolor(FL_WHITE);
 	}
 
@@ -4260,7 +4260,7 @@ void cb_setup_memedit(Fl_Widget* w, void* pOpaque)
 		o->callback((Fl_Callback*) cb_setupdlg_cancel, &p);
 		if (gMidnight)
 		{
-			o->color(FL_BLACK);
+			o->color(fl_rgb_color(0x17, 0x1d, 0x20));
 			o->labelcolor(FL_WHITE);
 		}
 	}
@@ -4270,7 +4270,7 @@ void cb_setup_memedit(Fl_Widget* w, void* pOpaque)
 		o->callback((Fl_Callback*) cb_setupdlg_OK, &p);
 		if (gMidnight)
 		{
-			o->color(FL_BLACK);
+			o->color(fl_rgb_color(0x17, 0x1d, 0x20));
 			o->labelcolor(FL_WHITE);
 		}
 	}

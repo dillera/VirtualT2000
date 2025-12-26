@@ -51,6 +51,11 @@ extern "C"
 extern char path[];
 extern char	gProjectTypes[][6];
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
+
 void cb_SelLocation(Fl_Widget* w, void*)
 {
 	Flu_File_Chooser		*fileWin;
@@ -210,17 +215,22 @@ VT_NewProject::VT_NewProject()
 
 	// Create new window
 	m_pWnd = new Fl_Double_Window(100, 150, 380,320, "Create New Project");
+	m_pWnd->color(COLOR_BG);
 
 	// Text for project name
 	o = new Fl_Box(10, 10, 100, 20, "Project Name");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create Project Name edit field
 	m_pProjName = new Fl_Input(14,30,150,25,"");
+	m_pProjName->color(COLOR_BG);
+	m_pProjName->textcolor(COLOR_FG);
 
 	// Text for the project type
 	o = new Fl_Box(10, 60, 100, 20, "Project Type");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create a browser
 	m_pProjType = new Fl_Select_Browser(14, 80, 150, 100);
@@ -231,12 +241,18 @@ VT_NewProject::VT_NewProject()
 	m_pProjType->add("BASIC");
 	m_pProjType->callback(browse_cb);
 	m_pProjType->value(1);
+	m_pProjType->color(COLOR_BG);
+	m_pProjType->textcolor(COLOR_FG);
+	m_pProjType->labelcolor(COLOR_FG);
 
 	// Creae location edit field & browse button
 	o = new Fl_Box(10, 190, 150, 20, "Location");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_BG);
 	m_pLocation = new Fl_File_Input(14,210, 300,35,"");
 	m_pLocation->value("./Projects/");
+	m_pLocation->color(COLOR_BG);
+	m_pLocation->textcolor(COLOR_FG);
 	b = new Fl_Button(324, 210, 35, 35, "...");
 	b->callback(cb_SelLocation);
 	b->user_data(this);
@@ -244,29 +260,39 @@ VT_NewProject::VT_NewProject()
 	// Text for target device
 	o = new Fl_Box(180, 10, 100, 20, "Target Model");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create radio buttons for each model
 	m_pM100 = new Fl_Round_Button(200, 35, 100, 20, "Model 100");
 	m_pM100->type(FL_RADIO_BUTTON);
 	m_pM100->value(1);
+	m_pM100->labelcolor(COLOR_FG);
 	m_pM102 = new Fl_Round_Button(200, 60, 100, 20, "Model 102");
 	m_pM102->type(FL_RADIO_BUTTON);
+	m_pM102->labelcolor(COLOR_FG);
 	m_pT200 = new Fl_Round_Button(200, 85, 100, 20, "Model 200");
 	m_pT200->type(FL_RADIO_BUTTON);
+	m_pT200->labelcolor(COLOR_FG);
 	m_pPC8201 = new Fl_Round_Button(200, 110, 100, 20, "Model PC-8201");
 	m_pPC8201->type(FL_RADIO_BUTTON);
+	m_pPC8201->labelcolor(COLOR_FG);
     //JV
 	m_pKC85 = new Fl_Round_Button(200, 135, 100, 20, "Model KC85");
 	m_pKC85->type(FL_RADIO_BUTTON);
+	m_pKC85->labelcolor(COLOR_FG);
 	// Create an Ok button
 	m_pOk = new Fl_Button(60, 265, 90, 30, "OK");
 	m_pOk->callback(cb_okNewProject);
 	m_pOk->user_data(this);
+	m_pOk->color(COLOR_BG);
+	m_pOk->labelcolor(COLOR_FG);
 
 	// Create a Cancel button
 	m_pCancel = new Fl_Button(200, 265, 90, 30, "Cancel");
 	m_pCancel->callback(cb_cancelNewProject);
 	m_pCancel->user_data(this);
+	m_pCancel->color(COLOR_BG);
+	m_pCancel->labelcolor(COLOR_FG);
 
 	m_pWnd->end();
 }
@@ -428,15 +454,19 @@ VT_ProjectSettings::VT_ProjectSettings(VT_Project *pProj)
 
 	// Create new window
 	m_pWnd = new Fl_Double_Window(100, 150, 380,380, "Project Settings");
+	m_pWnd->color(COLOR_BG);
 
 	m_pTabs = new Fl_Tabs(10, 10, 360, 320);
+	m_pTabs->color(COLOR_BG);
 	
 	// Create the General tab
 	g = new Fl_Group(10, 30, 380, 340, "General");
+	g->color(COLOR_BG);
 
 	// Text for the project type
 	o = new Fl_Box(20, 50, 100, 20, "Project Type");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create a browser
 	m_pProjType = new Fl_Select_Browser(24, 75, 150, 100);
@@ -447,127 +477,172 @@ VT_ProjectSettings::VT_ProjectSettings(VT_Project *pProj)
 	m_pProjType->add("BASIC");
 	m_pProjType->callback(browse_cb, this);
 	m_pProjType->value(m_pProject->m_ProjectType+1);
+	m_pProjType->color(COLOR_BG);
+	m_pProjType->labelcolor(COLOR_FG);
+	m_pProjType->textcolor(COLOR_FG);
 
 	// Text for target device
 	o = new Fl_Box(180, 50, 100, 20, "Target Model");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create radio buttons for each model
 	m_pM100 = new Fl_Round_Button(210, 75, 100, 20, "Model 100");
 	m_pM100->type(FL_RADIO_BUTTON);
+	m_pM100->labelcolor(COLOR_FG);
 	if (m_pProject->m_TargetModel == MODEL_M100)
 		m_pM100->value(1);
 	m_pM102 = new Fl_Round_Button(210, 100, 100, 20, "Model 102");
 	m_pM102->type(FL_RADIO_BUTTON);
+	m_pM102->labelcolor(COLOR_FG);
 	if (m_pProject->m_TargetModel == MODEL_M102)
 		m_pM102->value(1);
 	m_pT200 = new Fl_Round_Button(210, 125, 100, 20, "Model 200");
 	m_pT200->type(FL_RADIO_BUTTON);
+	m_pT200->labelcolor(COLOR_FG);
 	if (m_pProject->m_TargetModel == MODEL_T200)
 		m_pT200->value(1);
 	m_pPC8201 = new Fl_Round_Button(210, 150, 150, 20, "Model PC-8201");
 	m_pPC8201->type(FL_RADIO_BUTTON);
+	m_pPC8201->labelcolor(COLOR_FG);
 	if (m_pProject->m_TargetModel == MODEL_PC8201)
 		m_pPC8201->value(1);
 	m_pKC85 = new Fl_Round_Button(210, 175, 100, 20, "Model KC85");
 	m_pKC85->type(FL_RADIO_BUTTON);
+	m_pKC85->labelcolor(COLOR_FG);
 	if (m_pProject->m_TargetModel == MODEL_KC85)
 		m_pKC85->value(1);
-
 
 	// Create checkbox for AutoLoad
 	m_pAutoLoad  = new Fl_Check_Button(24, 200, 250, 20, "Load to Emulation after assembly");
 	m_pAutoLoad->value(m_pProject->m_AutoLoad);
 	m_pAutoLoad->callback(cb_AutoLoad);
 	m_pAutoLoad->user_data(this);
+	m_pAutoLoad->labelcolor(COLOR_FG);
 
 	m_pUpdateHIMEM = new Fl_Check_Button(44, 230, 250, 20, "Update HIMEM automatically");
 	m_pUpdateHIMEM->value(m_pProject->m_UpdateHIMEM);
+	m_pUpdateHIMEM->labelcolor(COLOR_FG);
 	if (m_pProject->m_AutoLoad == 0)
 		EnableUpdateHIMEM(FALSE);
 
 	// Create checkbox for Create BASIC loader
 	m_pCreateLoader = new Fl_Check_Button(24, 260, 250, 20, "Create BASIC loader");
 	m_pCreateLoader->value(m_pProject->m_CreateLoader);
+	m_pCreateLoader->labelcolor(COLOR_FG);
 
 	// Create edit field for loader filename
 	o = new Fl_Box(44, 280, 200, 20, "BASIC Loader Filename");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	m_pLoaderFilename = new Fl_Input(44, 300, 300, 20, "");
 	m_pLoaderFilename->value((const char *) m_pProject->m_LoaderFilename);
+	m_pLoaderFilename->color(COLOR_BG);
+	m_pLoaderFilename->textcolor(COLOR_FG);
 	g->end();
 
 	// Create an Assembler tab
 	g = new Fl_Group(10, 30, 380, 340, "Assembler");
+	g->color(COLOR_BG);
 
 	// Create checkboxes
 	m_pAsmDebugInfo = new Fl_Check_Button(20, 50, 165, 20, "Generate Debug Info");
 	m_pAsmDebugInfo->value(m_pProject->AsmDebugInfo());
+	m_pAsmDebugInfo->labelcolor(COLOR_FG);
 	m_pList = new Fl_Check_Button(20, 75, 170, 20, "Generate List Files");
 	m_pList->value(m_pProject->AsmListing());
+	m_pList->labelcolor(COLOR_FG);
 	m_pBrowseInfo = new Fl_Check_Button(190, 50, 165, 20, "Generate Browse Info");
 	m_pBrowseInfo->value(m_pProject->BrowseInfo());
+	m_pBrowseInfo->labelcolor(COLOR_FG);
 	m_pAutoExtern = new Fl_Check_Button(190, 75, 165, 20, "Automatic Externs");
 	m_pAutoExtern->value(m_pProject->AutoExtern());
+	m_pAutoExtern->labelcolor(COLOR_FG);
 
 	// Create edit field for Include Directories
 	o = new Fl_Box(20, 110, 100, 20, "Additional Include Directories");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pIncludeDirs = new Fl_Input(20, 130, 320, 20, "");
 	m_pIncludeDirs->value((const char *) m_pProject->m_IncludePath);
+	m_pIncludeDirs->color(COLOR_BG);
+	m_pIncludeDirs->textcolor(COLOR_FG);
 
 	// Create edit field for Additional Defines
 	o = new Fl_Box(20, 170, 100, 20, "Additional Assembler Defines");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pDefines = new Fl_Input(20, 190, 320, 20, "");
 	m_pDefines->value((const char *) m_pProject->m_Defines);
+	m_pDefines->color(COLOR_BG);
+	m_pDefines->labelcolor(COLOR_FG);
 
 	// End the Assembler tab
 	g->end();
 
 	// Create a Linker tab
 	g = new Fl_Group(10, 30, 380, 340, "Linker");
+	g->color(COLOR_BG);
 
 	// Create checkboxes
 	m_pLinkDebugInfo = new Fl_Check_Button(20, 50, 165, 20, "Generate Debug Info");
 	m_pLinkDebugInfo->value(m_pProject->LinkDebugInfo());
+	m_pLinkDebugInfo->labelcolor(COLOR_FG);
 	m_pMapFile = new Fl_Check_Button(20, 75, 170, 20, "Generate Map File");
 	m_pMapFile->value(m_pProject->MapFile());
+	m_pMapFile->labelcolor(COLOR_FG);
 	m_pFlash = new Fl_Check_Button(200, 50, 165, 20, "FLASH (0xFF fill)");
 	m_pFlash->value(m_pProject->Flash());
+	m_pFlash->labelcolor(COLOR_FG);
 
 	// Add edit fields for Code and Data segment addresses
 	o = new Fl_Box(20, 95, 100, 20, "Linker Script");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pLinkScript = new Fl_Input(20, 115, 320, 20, "");
 	m_pLinkScript->value((const char *) m_pProject->m_LinkScript);
+	m_pLinkScript->color(COLOR_BG);
+	m_pLinkScript->textcolor(COLOR_FG);
 
 	// Create Edit field for Output Name
 	o = new Fl_Box(20, 135, 100, 20, "Output Name");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pOutputName = new Fl_Input(20, 155, 320, 20, "");
 	if (m_pProject->m_OutputName.IsEmpty())
 		m_pProject->m_OutputName = m_pProject->m_Name;
 	m_pOutputName->value(m_pProject->m_OutputName);
+	m_pOutputName->color(COLOR_BG);
+	m_pOutputName->textcolor(COLOR_FG);
 
 	// Create Edit field for Link libs
 	o = new Fl_Box(20, 180, 100, 20, "Additional Link Objects");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pLinkObjs = new Fl_Input(20, 200, 320, 20, "");
 	m_pLinkObjs->value(m_pProject->m_LinkLibs);
+	m_pLinkObjs->color(COLOR_BG);
+	m_pLinkObjs->textcolor(COLOR_FG);
 
 	// Create Edit field for Link Dirs
 	o = new Fl_Box(20, 220, 100, 20, "Additional Object Directories");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pObjPath = new Fl_Input(20, 240, 320, 20, "");
 	m_pObjPath->value(m_pProject->m_LinkPath);
+	m_pObjPath->color(COLOR_BG);
+	m_pObjPath->textcolor(COLOR_FG);
 
 	// Create Edit field for Link Dirs
 	m_pCustomRomSize = new Fl_Check_Button(20, 265, 100, 20, "Custom OptROM Size");
 	m_pCustomRomSize->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     m_pCustomRomSize->value(m_pProject->CustomRomSize());
+    m_pCustomRomSize->labelcolor(COLOR_FG);
 	m_pRomBytes = new Fl_Input(20, 285, 320, 20, "");
 	m_pRomBytes->value(m_pProject->m_RomBytes);
+	m_pRomBytes->color(COLOR_BG);
+	m_pRomBytes->textcolor(COLOR_FG);
 
 	// End the Linker tab
 	g->end();
@@ -579,11 +654,15 @@ VT_ProjectSettings::VT_ProjectSettings(VT_Project *pProj)
 		Fl_Button* o = new Fl_Button(200, 342, 60, 30, "Cancel");
 		o->callback((Fl_Callback*)cb_settings_cancel);
 		o->user_data(this);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 	}
     { 
 		Fl_Return_Button* o = new Fl_Return_Button(280, 342, 60, 30, "OK");
 		o->callback((Fl_Callback*)cb_settings_ok);
 		o->user_data(this);
+		o->color(COLOR_BG);
+		o->labelcolor(COLOR_FG);
 	}
 }
 
@@ -1271,3 +1350,5 @@ int VT_Project::TestIfFileInGroup(VT_IdeGroup* pGroup, MString& filename)
 
 	return FALSE;
 }
+
+// vim: noet sw=4 ts=4

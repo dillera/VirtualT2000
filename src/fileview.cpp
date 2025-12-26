@@ -74,6 +74,11 @@ extern RomDescription_t *gStdRomDesc;
 void jump_to_zero(void);
 }
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
+
 // ===============================================
 // Extern and global variables
 // ===============================================
@@ -135,7 +140,6 @@ void display_file(int index)
 	file_view_files_t	*pfile;
 
 	// First clear the text buffer
-//	gFvCtrl.pTb->remove(0, gFvCtrl.pTb->length());
 	gFvCtrl.pView->clear();
 
 	// Populate with data based on file type
@@ -775,42 +779,48 @@ void cb_FileView(Fl_Widget* w, void*)
 	// Create File Viewer window
 	gfvw = new Fl_Double_Window(width, 480, "Model T File Viewer");
 	gfvw->callback(cb_fvwin);
+	gfvw->color(COLOR_BG);
 
 	// Create a menu for the new window.
 	gFvCtrl.pMenu = new Fl_Menu_Bar(0, 0, width, MENU_HEIGHT-2);
 	gFvCtrl.pMenu->menu(gFileView_menuitems);
+	gFvCtrl.pMenu->color(COLOR_BG);
+	gFvCtrl.pMenu->textcolor(COLOR_FG);
 
 	o = new Fl_Box(20, 40, 80, 20, "File Directory");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create a browser for the files
 	gFvCtrl.pFileSelect = new Fl_Hold_Browser(20, 65, 170, 270, 0);
 	gFvCtrl.pFileSelect->textfont(FL_COURIER);
 	gFvCtrl.pFileSelect->has_scrollbar(Fl_Browser_::VERTICAL);
 	gFvCtrl.pFileSelect->callback(cb_FileSelect); 
+	gFvCtrl.pFileSelect->color(COLOR_BG); 
+	gFvCtrl.pFileSelect->textcolor(COLOR_FG); 
 
 	// Create a Text Editor / Text Buffer for the file display
 	gFvCtrl.pView = new Fl_Hold_Browser(200, 65, width-230, 270, "");
 	gFvCtrl.pView->has_scrollbar(Fl_Browser_::VERTICAL );
-//    gFvCtrl.pView = new Fl_Text_Display(200, 65, 420, 270, "");
-//    gFvCtrl.pTb = new Fl_Text_Buffer();
-//    gFvCtrl.pView->buffer(gFvCtrl.pTb);
     gFvCtrl.pView->textfont(FL_COURIER);
+    gFvCtrl.pView->color(COLOR_BG);
+    gFvCtrl.pView->textcolor(COLOR_FG);
 #ifdef WIN32
 	gFvCtrl.pView->textsize(12);
 #else
 	gFvCtrl.pView->textsize(14);
 #endif
-//	gFvCtrl.pView->wrap_mode(56, 56);
-//    gFvCtrl.pView->end();
 
 	// Create a box for RAM
 	o = new Fl_Box(FL_NO_BOX, 40, 380, 100, 15, "RAM");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	o = new Fl_Box(FL_NO_BOX, 40, 395, 100, 15, "Map");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	gFvCtrl.pRAM = new Fl_Usage_Box(100, 365, width-134, 68);
 	gFvCtrl.pRAM->box(FL_BORDER_BOX);
+	gFvCtrl.pRAM->color(COLOR_BG);
 	gFvCtrl.pRAM->SetUsageColor(FV_SELECT_FILE_COLOR, fl_rgb_color(64, 64, 64));
 	gFvCtrl.pRAM->SetUsageColor(FV_BASIC_FILE_COLOR	, fl_rgb_color(96, 255,96));
 	gFvCtrl.pRAM->SetUsageColor(FV_TEXT_FILE_COLOR	, fl_rgb_color(96, 96, 255));
@@ -823,6 +833,7 @@ void cb_FileView(Fl_Widget* w, void*)
 	// Create Directory Entry display box
 	o = new Fl_Box(200, 40, 80, 20, "Dir Entry:");
 	o->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 
 	// Create a text box for showing Directory Entry information
 	gFvCtrl.pDirEntry = new Fl_Box(280, 40, 400, 20, "");
@@ -883,3 +894,5 @@ void cb_FileView(Fl_Widget* w, void*)
 
 //	mem_set_monitor_callback(fileview_mem_monitor);
 }
+
+// vim: noet sw=4 ts=4

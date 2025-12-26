@@ -90,6 +90,12 @@ void	set_target_frequency(int freq);
 void	memory_monitor_cb(void);
 }
 
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_BG_INPUT  (gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : FL_WHITE)
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
+
 // Callback routines to display windows from other modules
 void 			cb_Ide(Fl_Widget* w, void*);
 void 			cb_TpddServerLog(Fl_Widget* w, void*);
@@ -513,28 +519,28 @@ extern "C" void resize_window()
 
 	if (gMidnight)
 	{
-		Menu->color(FL_BLACK);
+		Menu->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		Menu->textcolor(FL_WHITE);
 		Menu->selection_color(FL_BLUE);
 		MainWin->color(FL_BLACK);
 		MainWin->labelcolor(FL_WHITE);
 
-		gpGraph->color(FL_BLACK);
+		gpGraph->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpGraph->labelcolor(FL_WHITE);
-		gpCode->color(FL_BLACK);
+		gpCode->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpCode->labelcolor(FL_WHITE);
-		gpCaps->color(FL_BLACK);
+		gpCaps->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpCaps->labelcolor(FL_WHITE);
-		gpKey->color(FL_BLACK);
+		gpKey->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpKey->labelcolor(FL_WHITE);
-		gpSpeed->color(FL_BLACK);
+		gpSpeed->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpSpeed->labelcolor(FL_WHITE);
-		gpMap->color(FL_BLACK);
+		gpMap->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpMap->labelcolor(FL_WHITE);
-		gpPrint->color(FL_BLACK);
+		gpPrint->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpPrint->labelcolor(FL_WHITE);
 		gpPrint->box(FL_DOWN_BOX);
-		gpKeyInfo->color(FL_BLACK);
+		gpKeyInfo->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpKeyInfo->labelcolor(FL_WHITE);
 	}
 	else
@@ -1119,41 +1125,60 @@ void cb_display_colors (Fl_Widget* w, void*)
 {
 	gDisplayColors = new Fl_Double_Window(330, 170, "Display Colors");
 	gDisplayColors->callback(cb_colors_cancel_btn);
-
     gDisplayColors->align(FL_ALIGN_TOP_LEFT);
+	gDisplayColors->color(COLOR_BG);
+	gDisplayColors->labelcolor(COLOR_FG);
 
      { Flu_Button* o = new Flu_Button(20, 130, 80, 25, "Cancel");
       o->callback((Fl_Callback*)cb_colors_cancel_btn);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Flu_Button* o = new Flu_Button(120, 130, 80, 25, "Preview");
       o->callback((Fl_Callback*)cb_colors_preview_btn);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Flu_Return_Button* o = new Flu_Return_Button(220, 130, 85, 25, "OK");
       o->callback((Fl_Callback*)cb_colors_ok_btn);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Flu_Button* o = new Flu_Button(220, 60, 85, 25, "Defaults");
       o->callback((Fl_Callback*)cb_colors_defaults_btn);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
 
     { Fl_Button* o = gLcdBkButton = new Fl_Button(30, 20, 15, 15, "LCD Background");
       o->callback((Fl_Callback*)cb_background_btn);
       o->align(FL_ALIGN_RIGHT);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Fl_Button* o = gLcdPixelButton = new Fl_Button(30, 40, 15, 15, "LCD Pixels");
       o->callback((Fl_Callback*)cb_pixels_btn);
       o->align(FL_ALIGN_RIGHT);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Fl_Button* o = gFrameButton = new Fl_Button(30, 60, 15, 15, "Bezel");
       o->callback((Fl_Callback*)cb_frame_btn);
       o->align(FL_ALIGN_RIGHT);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Fl_Button* o = gDetailButton = new Fl_Button(30, 80, 15, 15, "Chassis");
       o->callback((Fl_Callback*)cb_detail_btn);
       o->align(FL_ALIGN_RIGHT);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
     { Fl_Button* o = gFkeyLabelsButton = new Fl_Button(30, 100, 15, 15, "FKey Labels");
       o->callback((Fl_Callback*)cb_fkey_labels_btn);
       o->align(FL_ALIGN_RIGHT);
+	  o->color(COLOR_BG);
+	  o->labelcolor(COLOR_FG);
     }
 
 	gFrameButton->color(gFrameColor);
@@ -1232,11 +1257,11 @@ void cb_about (Fl_Widget* w, void*)
   
    Fl_Window* o = new Fl_Window(520, 440);
    if (gMidnight)
-	   o->color(FL_BLACK);
+	   o->color(fl_rgb_color(0x17, 0x1d, 0x20));
 
    Fl_Window* o2 = new Fl_Window(50, 50, 420, 340);
    if (gMidnight)
-	   o2->color(FL_BLACK);
+	   o2->color(fl_rgb_color(0x17, 0x1d, 0x20));
   
     { Fl_Box* o = new Fl_Box(20, 0, 345, 85, "Virtual T");
       o->labelfont(11);
@@ -2260,10 +2285,10 @@ void init_display(void)
 	gDefaultColor = Menu->color();
 	if (gMidnight)
 	{
-		Menu->color(FL_BLACK);
+		Menu->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		Menu->textcolor(FL_WHITE);
 		Menu->selection_color(FL_BLUE);
-		MainWin->color(FL_BLACK);
+		MainWin->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		MainWin->labelcolor(FL_WHITE);
 	}
 	if (gModel == MODEL_T200)
@@ -2493,22 +2518,22 @@ void init_display(void)
 
 	if (gMidnight)
 	{
-		gpGraph->color(FL_BLACK);
+		gpGraph->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpGraph->labelcolor(FL_WHITE);
-		gpCode->color(FL_BLACK);
+		gpCode->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpCode->labelcolor(FL_WHITE);
-		gpCaps->color(FL_BLACK);
+		gpCaps->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpCaps->labelcolor(FL_WHITE);
-		gpKey->color(FL_BLACK);
+		gpKey->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpKey->labelcolor(FL_WHITE);
-		gpSpeed->color(FL_BLACK);
+		gpSpeed->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpSpeed->labelcolor(FL_WHITE);
-		gpMap->color(FL_BLACK);
+		gpMap->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpMap->labelcolor(FL_WHITE);
-		gpPrint->color(FL_BLACK);
+		gpPrint->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpPrint->labelcolor(FL_WHITE);
 		gpPrint->box(FL_DOWN_BOX);
-		gpKeyInfo->color(FL_BLACK);
+		gpKeyInfo->color(fl_rgb_color(0x17, 0x1d, 0x20));
 		gpKeyInfo->labelcolor(FL_WHITE);
 	}
 
@@ -4862,7 +4887,6 @@ void T200_Disp::Command(int instruction, uchar data)
 		}
 
 		m_redraw_count = 40 * 8;
-//		printf("T200:IR=0x%04X  DATA=0x%02X\n", instruction, dstart);
 
 		break;
 

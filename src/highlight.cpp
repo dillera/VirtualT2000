@@ -573,12 +573,12 @@ style_update(int        pos,		// I - Position of update
 	if (pHlCtrl->stylebuf == NULL)
 		return;
 
-	// If this is just a selection change, just unselect the style buffer...
-	if (nInserted == 0 && nDeleted == 0) 
-	{
+    // If this is just a selection change, just unselect the style buffer...
+    if (nInserted == 0 && nDeleted == 0) 
+    {
 		pHlCtrl->stylebuf->unselect();
 		return;
-	}
+    }
 
 	// Track changes in the text buffer...
 	if (nInserted > 0) 

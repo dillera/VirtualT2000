@@ -94,6 +94,10 @@ extern char path[];
 
 extern My_Text_Display::Style_Table_Entry gStyleTable[9];
 extern Fl_Preferences	virtualt_prefs;
+extern int gMidnight;
+
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 
 /*
 =======================================================
@@ -391,7 +395,6 @@ void add_recent_file_to_menu(const char *filename)
 		Fl_Menu_Item mi = { path, 0, recent_file_cb };
 		
 		char *t = (char *)gIde_menuitems[VT_NUM_RECENT_FILES + gFileOffset-1].text;
-		//cout << t << endl;
 		if(t) 
 			if (strlen(t) != 0)
 				free(t);
@@ -414,7 +417,6 @@ Callback for opening recent projects
 */
 void recent_project_cb(Fl_Widget* w, void*)
 {
-//  if (!check_save()) return;
 	Fl_Menu_* mw = (Fl_Menu_*)w;
   	const Fl_Menu_Item* m = mw->mvalue();
   	if (m) {
@@ -1318,6 +1320,7 @@ VT_Ide::VT_Ide(int x, int y, int w, int h, const char *title)
 	// Parent window has no box, only child regions
 	box(FL_NO_BOX);
 	callback(close_ide_cb);
+	color(COLOR_BG);
 
 	// Create the preferences tab and load the preferences
 	LoadPrefs();
@@ -1325,7 +1328,8 @@ VT_Ide::VT_Ide(int x, int y, int w, int h, const char *title)
 	// Create a menu for the new window.
 	Fl_Menu_Bar *m = gMenuBar = new Fl_Menu_Bar(0, 0, w, MENU_HEIGHT-2);
 	m->menu(gIde_menuitems);
-	m->color(fl_rgb_color(240,239,228));
+	m->color(COLOR_BG);
+	m->textcolor(COLOR_FG);
 
 	Fl_Box* tbbox = new Fl_Box(0, MENU_HEIGHT-2, w, 28);
 	int     dark = 30;
@@ -1364,9 +1368,7 @@ VT_Ide::VT_Ide(int x, int y, int w, int h, const char *title)
 	pToolbar->AddButton("Build", &gAssemble, cb_build_project, NULL);
 
 	// Create a tiled window to support Project, Edit, and debug regions
-//	Fl_Tile* tile = new Fl_Tile(0,MENU_HEIGHT-2,w,h-MENU_HEIGHT-2);
 	Fl_Tile* tile = new Fl_Tile(0, MENU_HEIGHT-2+28, w, h - (MENU_HEIGHT-2+28));
-//	h -= 28;
 
 	virtualt_prefs.get("IdeTreeWidth", ideTreeWidth, 198);
 
@@ -2745,6 +2747,7 @@ void VT_Ide::ReadProjectIdeSettings()
 			}
 
 			// If a tab was found, get the insertion point and terminate file
+			pos = 0;
 			if (tabloc != 0)
 			{
 				pos = atoi(&value[tabloc + 1]);
@@ -2757,7 +2760,7 @@ void VT_Ide::ReadProjectIdeSettings()
 			Fl_Multi_Edit_Window* mw = NewEditWindow(title, file, FALSE);
 
 			// Position the file to the last location
-			if (tabloc)
+			if (tabloc != 0)
 			{
 				mw->insert_position(pos);
 				mw->show_insert_position();
@@ -4443,44 +4446,61 @@ VT_FindDlg::VT_FindDlg(class VT_Ide* pParent)
 {
 	// Create Find What combo list
 	m_pFindDlg = new Fl_Window(400, 340, "Find");
+	m_pFindDlg->color(COLOR_BG);
 	Fl_Box *o = new Fl_Box(20, 10, 100, 25, "Find what:");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->color(COLOR_FG);
 	m_pFind = new Flu_Combo_List(20, 35, 360, 25, "");
 	m_pFind->align(FL_ALIGN_LEFT);
 	m_pFind->input_callback(cb_find_next, this);
+	m_pFind->set_colors(COLOR_BG, COLOR_FG);
 	m_pFindDlg->resizable(m_pFind);
 
 	// Create Find In choice box
 	o = new Fl_Box(20, 70, 100, 20, "Find in:");
 	o->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
+	o->labelcolor(COLOR_FG);
 	m_pFindIn = new Fl_Choice(20, 95, 360, 25, "");
 	m_pFindIn->add("Current Window");
 	m_pFindIn->add("Current Selection");
 	m_pFindIn->value(0);
+	m_pFindIn->color(COLOR_BG);
+	m_pFindIn->labelcolor(COLOR_FG);
+	m_pFindIn->textcolor(COLOR_FG);
 	m_pFindDlg->resizable(m_pFindIn);
 
 	o = new Fl_Box(20, 135, 360, 110, "Find options");
 	o->box(FL_ENGRAVED_BOX);
+	o->color(COLOR_BG);
+	o->labelcolor(COLOR_FG);
 	o->labeltype(FL_ENGRAVED_LABEL);
 	o->align(FL_ALIGN_TOP_LEFT | FL_ALIGN_INSIDE);
 	m_pFindDlg->resizable(o);
 
 	m_pBackward = new Fl_Check_Button(40, 160, 120, 25, "Search backward");
+	m_pBackward->labelcolor(COLOR_FG);
 	m_pMatchCase = new Fl_Check_Button(40, 185, 100, 25, "Match case");
+	m_pMatchCase->labelcolor(COLOR_FG);
 	m_pWholeWord = new Fl_Check_Button(40, 210, 140, 25, "Match whole word");
+	m_pWholeWord->labelcolor(COLOR_FG);
 
     m_pErrorMsg = new Fl_Box(40, 250, 300, 25);
     m_pErrorMsg->labelfont(m_pErrorMsg->labelfont()+1);
     m_pErrorMsg->hide();
+	m_pErrorMsg->labelcolor(COLOR_FG);
 
 	o = new Fl_Box(20, 300, 50, 45, "");
 	m_pFindDlg->resizable(o);
 
 	m_pNext = new Flu_Return_Button(160, 295, 100, 25, "Find Next");
 	m_pNext->callback(cb_find_next, this);
+	m_pNext->color(COLOR_BG);
+	m_pNext->labelcolor(COLOR_FG);
 
 	m_pCancel = new Flu_Button(280, 295, 100, 25, "Close");
 	m_pCancel->callback(cb_replace_cancel, this);
+	m_pCancel->color(COLOR_BG);
+	m_pCancel->labelcolor(COLOR_FG);
 	o = new Fl_Box(20, 295, 360, 2, "");
 	m_pFindDlg->resizable(o);
 

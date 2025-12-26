@@ -102,8 +102,8 @@ FILE*				gTraceFileFd;
 VTDis				gTraceDis;
 char				gTelnetCR;
 std::string			gLineTerm = "\n";
-std::string			gOk = "Ok";
-std::string			gParamError = "Parameter Error\nOk";
+std::string			gOk = "Ok> ";
+std::string			gParamError = "Parameter Error\nOk >";
 std::string			gTelnetCmd;
 
 ConsoleSocket		gConsole;
@@ -2730,8 +2730,6 @@ Routine to process TELNET bytes during subnegotiation.
 */
 void handle_telnet_sb(unsigned char ch)
 {
-	char	temp[10];
-
 	switch (gSocket.sbState)
 	{
 	// Handle first entry into SB state.  The first byte is
@@ -2779,7 +2777,8 @@ void handle_telnet_sb(unsigned char ch)
 			}
 
 			// Not TELNET_IAC, save to terminal-type
-			strcat(gTelnetTerminal, temp);
+			gTelnetTerminal[0] = ch;
+			gTelnetTerminal[1] = 0;
 			break;
 
 		// Other options not supported
@@ -2963,6 +2962,10 @@ std::string process_command(ServerSocket& sock, char *sockdata, int len,
 	std::string ret = "Syntax error";
 	std::string cmd_word;
 	std::string args;
+
+	while (sockdata[len-1] == '\r' || sockdata[len-1] == '\n')
+		sockdata[--len] = 0;
+
 	std::string cmd = sockdata;
 
 	// Test for telnet protocol bytes
@@ -3165,6 +3168,9 @@ std::string process_command(ServerSocket& sock, char *sockdata, int len,
 	}
 	else if (cmd_word.find('=') != std::string::npos)
 		ret = cmd_write_reg(sock, cmd);
+
+	else if (cmd == "")
+		return gOk;
 
 	gLastCmdDis = FALSE;
 

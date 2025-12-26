@@ -153,7 +153,7 @@ My_Text_Display::My_Text_Display(int X, int Y, int W, int H,  const char* l)
   mNVisibleLines = 1;
   mLineStarts = new int[mNVisibleLines];
   mLineStarts[0] = 0;
-  for (i=1; i<mNVisibleLines; i++)
+  for (i=0; i < mNVisibleLines; i++)
     mLineStarts[i] = -1;
   mSuppressResync = 0;
   mNLinesDeleted = 0;
@@ -558,22 +558,22 @@ void My_Text_Display::resize(int X, int Y, int W, int H)
 void My_Text_Display::draw_text( int left, int top, int width, int height ) {
   int fontHeight, firstLine, lastLine, line;
 
-  /* find the line number range of the display */
-  fontHeight = mMaxsize ? mMaxsize : textsize_;
-  firstLine = ( top - text_area.y - fontHeight + 1 ) / fontHeight;
-  lastLine = ( top + height - text_area.y ) / fontHeight + 1;
+    /* find the line number range of the display */
+    fontHeight = mMaxsize ? mMaxsize : textsize_;
+    firstLine = ( top - text_area.y - fontHeight + 1 ) / fontHeight;
+    lastLine = ( top + height - text_area.y ) / fontHeight + 1;
 
-  fl_push_clip( left, top, width, height );
+    fl_push_clip( left, top, width, height );
 
-  /* draw the lines */
-  for ( line = firstLine; line <= lastLine; line++ )
-    draw_vline( line, left, left + width, 0, INT_MAX );
+    /* draw the lines */
+    for ( line = firstLine; line <= lastLine; line++ )
+        draw_vline( line, left, left + width, 0, INT_MAX );
 
-  /* draw the line numbers if exposed area includes them */
-  if (mLineNumWidth != 0 && left <= mLineNumLeft + mLineNumWidth)
-    draw_line_numbers(false);
+    /* draw the line numbers if exposed area includes them */
+    if (mLineNumWidth != 0 && left <= mLineNumLeft + mLineNumWidth)
+	    draw_line_numbers(false);
 
-  fl_pop_clip();
+    fl_pop_clip();
 }
 
 void My_Text_Display::redisplay_range(int startpos, int endpos) {
@@ -1274,16 +1274,17 @@ void My_Text_Display::buffer_modified_cb( int pos, int nInserted, int nDeleted,
   } else
     scrolled = 0;
 
-    /* If we're counting non-wrapped lines as well, maintain the absolute
+  /* If we're counting non-wrapped lines as well, maintain the absolute
        (non-wrapped) line number of the text displayed */
-    if (textD->maintaining_absolute_top_line_number() &&
-        (nInserted != 0 || nDeleted != 0)) {
-	if (pos + nDeleted < oldFirstChar)
+  if (textD->maintaining_absolute_top_line_number() &&
+        (nInserted != 0 || nDeleted != 0))
+  {
+    if (pos + nDeleted < oldFirstChar)
 	    textD->mAbsTopLineNum += buf->count_lines(pos, pos + nInserted) -
 		    countlines(deletedText);
-	else if (pos < oldFirstChar)
+    else if (pos < oldFirstChar)
 	    textD->reset_absolute_top_line_number();
-    }    	    
+  }    	    
 
   /* Update the line count for the whole buffer */
   textD->mNBufferLines += linesInserted - linesDeleted;

@@ -58,8 +58,8 @@ extern "C" struct tm* mytime;
 
 extern int gMidnight;
 
-#define COLOR_BG  		(gMidnight ? FL_BLACK : fl_rgb_color(192, 192, 192))
-#define COLOR_BG_INPUT  (gMidnight ? FL_BLACK : FL_WHITE)
+#define COLOR_BG  		(gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : fl_rgb_color(192, 192, 192))
+#define COLOR_BG_INPUT  (gMidnight ? fl_rgb_color(0x17, 0x1d, 0x20) : FL_WHITE)
 #define COLOR_FG  		(gMidnight ? FL_WHITE : FL_BLACK)
 
 /*
@@ -821,7 +821,7 @@ void VTFilePrint::UpdateMonTab(int forceUpdate)
 		// Update filename with current
 		if ((strcmp(m_sStatFilename, (const char *) m_Filename) != 0) || forceUpdate)
 		{
-			strncpy(m_sStatFilename, (const char *) m_Filename, sizeof(m_sStatFilename));
+			strncpy(m_sStatFilename, (const char *) m_Filename, sizeof(m_sStatFilename)-1);
 			m_pStatFilename->label(m_sStatFilename);
 		}
 		// Update sequence number
