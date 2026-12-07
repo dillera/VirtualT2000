@@ -969,12 +969,17 @@ int ser_open_port(void)
 
 			tcgetattr(sp.fd, &options);
 
-			// turn off any line editing (raw mode)
-			options.c_lflag &= ~(ICANON | ECHO | ECHOE | ISIG);
+			// Fully raw 8-bit path: no CR/NL translation, no output
+			// post-processing, no echo, no signals.  Required for binary
+			// protocols (e.g. SLIP-framed FujiBus) over a PTY or USB-serial
+			// device whose default line discipline would otherwise rewrite
+			// 0x0A/0x0D bytes.
+			cfmakeraw(&options);
 
 			// disable automatic flow control
 			options.c_iflag &= ~(IXON | IXOFF | IXANY);
 			options.c_cflag &= ~CRTSCTS;
+			options.c_cflag |= (CLOCAL | CREAD);
 
 			tcsetattr(sp.fd, TCSANOW, &options);
 		}
