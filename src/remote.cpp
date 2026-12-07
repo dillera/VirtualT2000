@@ -102,6 +102,30 @@ FILE*				gTraceFileFd;
 VTDis				gTraceDis;
 char				gTelnetCR;
 std::string			gLineTerm = "\n";
+
+#ifndef WIN32
+#include <unistd.h>
+#endif
+
+/*
+=======================================================
+remote_wait:  Pause the remote-control (socket) thread.
+
+The socket interface runs on its own thread and only
+needs to yield while the emulation thread completes a
+keystroke, single step, etc.  Fl::wait() must only be
+called from the main GUI thread (AppKit aborts the
+process otherwise on macOS), so sleep instead.
+=======================================================
+*/
+static void remote_wait(double seconds)
+{
+#ifdef WIN32
+	Fl::wait(seconds);
+#else
+	usleep((useconds_t) (seconds * 1000000.0));
+#endif
+}
 std::string			gOk = "Ok> ";
 std::string			gParamError = "Parameter Error\nOk >";
 std::string			gTelnetCmd;
@@ -741,7 +765,7 @@ std::string cmd_step(ServerSocket& sock, std::string& args)
 		unlock_remote();
 
 		while (gSingleStep)
-			Fl::wait(0.001);
+			remote_wait(0.001);
 	}
 	
 	return gOk;
@@ -825,7 +849,7 @@ std::string cmd_step_over(ServerSocket& sock, std::string& args)
 
 			// Wait for the processor to stop again
 			while (!gStopped)
-				Fl::wait(0.001);
+				remote_wait(0.001);
 
 //			gRemoteBreak[addr] = saveBrk;
 			gStepOverBreak = 0;
@@ -839,7 +863,7 @@ std::string cmd_step_over(ServerSocket& sock, std::string& args)
 
 			// Wait for single step to complete
 			while (gSingleStep)
-				Fl::wait(0.001);
+				remote_wait(0.001);
 		}
 	}
 	
@@ -1675,10 +1699,10 @@ std::string cmd_list_break(ServerSocket& sock, std::string& args)
 void key_delay(void)
 {
 	while (gSimKey != 0)
-		Fl::wait(0.001);
+		remote_wait(0.001);
 
 	while (gDelayUpdateKeys)
-		Fl::wait(0.001);
+		remote_wait(0.001);
 }
 /*
 =======================================================
@@ -2034,7 +2058,7 @@ std::string cmd_model(ServerSocket& sock, std::string& args)
 	else
 		return gParamError;
 
-	Fl::wait(0.25);
+	remote_wait(0.25);
 	return gOk;
 }
 
@@ -3336,6 +3360,11 @@ void* console_control(void* pArg)
 		// Get next character
 		int ch = fgetc(stdin);
 
+		// stdin closed (e.g. launched with </dev/null): stop reading the
+		// console instead of spinning forever on EOF.
+		if (ch == EOF)
+			break;
+
 		// Validate command length
 		if (cmdLen < sizeof(cmdLine)-1)
 		{
@@ -3444,7 +3473,7 @@ void deinit_remote(void)
 	{
 		if (gSocket.socketOpened == FALSE)
 			break;
-		Fl::wait(.01);
+		remote_wait(.01);
 	}
 }
 
@@ -3768,13 +3797,26 @@ void remote_process_console_input(void)
 	int						ch;
 	static	char			cmdLine[256];
 	static	unsigned int	cmdLen = 0;
+	static	int				consoleEof = 0;
 	std::string  			ret;
+
+	// Once stdin has hit EOF there is nothing more to read; bail out
+	// immediately so the caller doesn't spin printing errors.
+	if (consoleEof)
+		return;
 
 	// Get the character from the console
 	while (1)
 	{
 		// Get next character
 		ch = fgetc(stdin);
+
+		// stdin closed (e.g. launched with </dev/null)
+		if (ch == EOF)
+		{
+			consoleEof = 1;
+			return;
+		}
 
 		// Validate command length
 		if (cmdLen < sizeof(cmdLine)-1)
