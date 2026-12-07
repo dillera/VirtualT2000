@@ -1018,6 +1018,24 @@ void maint(void)
 			periph_mon_update_lpt_log();
 			time(&one_sec_time);
 
+			/* Autosave RAM so a crash or kill loses at most VT_AUTOSAVE_SECS
+			   seconds (default 30; 0 disables). Runs on the emulation thread
+			   between instructions, so the image is consistent. */
+			{
+				static int autosaveSecs = -1;
+				static int sinceSave = 0;
+				if (autosaveSecs < 0)
+				{
+					const char *env = getenv("VT_AUTOSAVE_SECS");
+					autosaveSecs = env ? atoi(env) : 30;
+				}
+				if (autosaveSecs > 0 && ++sinceSave >= autosaveSecs)
+				{
+					save_ram();
+					sinceSave = 0;
+				}
+			}
+
 			/* Clear variables so we only enter here once a second */
 			secsCycles = 0;
 			secsPeriod = 0;
@@ -1276,7 +1294,14 @@ handle_sig:	This routine handles unix signals and kills the app if there
 #ifdef __unix__
 void handle_sig(int sig)
 {
-	bail("Kill by signal");
+	/* Ask the emulation loop to finish so RAM and the clock are saved, the
+	   same as File->Exit or the remote "terminate" command. A second signal
+	   while shutting down still kills the process. */
+	static volatile int once = 0;
+	if (once++)
+		bail("Kill by signal");
+	gExitApp = 1;
+	gExitLoop = 1;
 }
 #endif
 
