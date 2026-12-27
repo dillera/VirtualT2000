@@ -216,6 +216,7 @@ std::string cmd_help(ServerSocket& sock)
 	sock << "  reset" << gLineTerm;
 	sock << "  run" << gLineTerm;
 	sock << "  screen_dump(sd)" << gLineTerm;
+	sock << "  lcd_dump  (240x64 pixels as # and .)" << gLineTerm;
 	sock << "  set_break(sb) address [main opt mplan ram ram2 ram3 read write]" << gLineTerm;
 	sock << "  speed [2.4 friendly max]" << gLineTerm;
 	sock << "  status" << gLineTerm;
@@ -2558,6 +2559,34 @@ Trace command:  Enables instruction tracing for all or
 				specific address ranges.
 =======================================================
 */
+/*
+=======================================================
+lcd_dump: the LCD's pixels, 64 lines of 240 '#' / '.',
+read from the emulated controllers (graphics included).
+=======================================================
+*/
+#include "display.h"
+extern T100_Disp *gpDisp;
+extern "C" uchar lcd[10][256];   /* io.c: the controllers' RAM */
+std::string cmd_lcd_dump(ServerSocket& sock, std::string& args)
+{
+	char line[244];
+	for (int y = 0; y < 64; y++)
+	{
+		for (int x = 0; x < 240; x++)
+		{
+			int driver = x / 50 + (y >= 32 ? 5 : 0);
+			int row = ((y & 31) >> 3);
+			row = (row + gpDisp->LcdTopRow(driver)) & 3;
+			uchar v = lcd[driver][row * 64 + x % 50];
+			line[x] = (v >> (y & 7)) & 1 ? '#' : '.';
+		}
+		line[240] = 0;
+		sock << line << gLineTerm;
+	}
+	return "";
+}
+
 std::string cmd_screen_dump(ServerSocket& sock, std::string& args)
 {
 	int				lines, col, line, first_line = 0;
@@ -3177,6 +3206,8 @@ std::string process_command(ServerSocket& sock, char *sockdata, int len,
 	else if ((cmd_word == "debug_isr") || (cmd_word == "isr"))
 		ret = cmd_debug_isr(sock, args);
 
+	else if (cmd_word == "lcd_dump")
+		ret = cmd_lcd_dump(sock, args);
 	else if ((cmd_word == "screen_dump") || (cmd_word == "sd"))
 		ret = cmd_screen_dump(sock, args);
 
