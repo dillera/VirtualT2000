@@ -1371,6 +1371,12 @@ void setup_unix_signals(void)
 	signal(SIGQUIT,handle_sig);
 	signal(SIGINT,handle_sig);
 #endif
+#ifndef WIN32
+	/* A remote-control socket client that disconnects while VirtualT is
+	   replying must not kill the emulator (exit 141). Outside the __unix__
+	   block on purpose: macOS compilers do not define __unix__. */
+	signal(SIGPIPE,SIG_IGN);
+#endif
 }
 
 /*
