@@ -108,7 +108,29 @@ Fl_Box			*gpCode, *gpGraph, *gpKey, *gpSpeed, *gpCaps, *gpKeyInfo;
 Fl_Action_Icon	*gpPrint;
 Fl_Box			*gpMap = NULL;
 Fl_Menu_Bar		*Menu;
-Fl_Preferences	virtualt_prefs(Fl_Preferences::USER, "virtualt.", "virtualt" ); 
+Fl_Preferences	virtualt_prefs(Fl_Preferences::USER, "virtualt.", "virtualt" );
+
+/*
+=============================================================================
+vt_gui_check:	Pump FLTK events, but only from the main (GUI) thread.
+
+				Several status-label updates below are reachable from the
+				remote-control socket thread (reset, cold_boot, model, ...).
+				Fl::check() must only run on the main thread -- AppKit aborts
+				the process otherwise on macOS -- so other threads simply
+				skip the pump; the label is picked up on the next redraw.
+=============================================================================
+*/
+#include <pthread.h>
+static pthread_t	gGuiThreadId = pthread_self();	/* static init runs on main thread */
+
+static void vt_gui_check(void)
+{
+	if (gNoGUI)
+		return;
+	if (pthread_equal(pthread_self(), gGuiThreadId))
+		Fl::check();
+}
 char			gsMenuROM[40];
 char			gDelayedError[128] = {0};
 int				MultFact = 3;
@@ -570,7 +592,7 @@ extern "C" void resize_window()
 	}
 	gpDisp->CalcScreenCoords();
 
-	Fl::check();
+	vt_gui_check();
 	MainWin->redraw();
 }
 
@@ -2631,7 +2653,7 @@ void display_cpu_speed(void)
 		sprintf(label, "%4.2f Mhz", cpu_speed);
 	else
 		sprintf(label, "%4.1f Mhz", cpu_speed + .05);
-	Fl::check();
+	vt_gui_check();
 	gpSpeed->label(label);
 }
 
@@ -2641,7 +2663,7 @@ void display_map_mode(char *str)
 		return;
 
 	strcpy(mapStr, str);
-	Fl::check();
+	vt_gui_check();
 	gpMap->label(mapStr);
 }
 
@@ -3576,6 +3598,31 @@ int T100_Disp::MouseMoveInText(int mx, int my)
 Window handler for all events.
 ==========================================================================
 */
+// macOS / FLTK 1.4: for a shifted punctuation key Fl::event_key() reports the
+// shifted character ('"', ':', '{', ...) rather than the physical key, so the
+// Model 100 matrix lookup below finds nothing and the key is silently lost.
+// Map it back to the unshifted key; the caller treats Shift as held.
+static int vt_unshift_key(unsigned int *key)
+{
+	static const char *shifted   = "~!@#$%^&*()_+{}|:\"<>?";
+	static const char *unshifted = "`1234567890-=[]\\;',./";
+	if (*key < 0x21 || *key > 0x7E)
+		return 0;
+	const char *p = strchr(shifted, (int) *key);
+	if (p == NULL)
+		return 0;
+	*key = (unsigned char) unshifted[p - shifted];
+	return 1;
+}
+
+static int vt_key_debug(void)
+{
+	static int flag = -1;
+	if (flag < 0)
+		flag = getenv("VT_KEYDEBUG") != NULL;
+	return flag;
+}
+
 // Handle mouse events, key events, focus events, etc.
 char	keylabel[128];
 int T100_Disp::handle(int event)
@@ -3584,6 +3631,7 @@ int T100_Disp::handle(int event)
 	//char	isSpecialKey = 1;
 	int		c;
 	int		simulated;
+	int		shiftedPunct = 0;
 	get_key_t	get_key;
 	event_key_t	event_key;
 
@@ -3794,6 +3842,11 @@ int T100_Disp::handle(int event)
 		// Get the Key that was pressed
 		//key = Fl::event_key();
 		key = event_key();
+		if (vt_key_debug() && !simulated)
+			fprintf(stderr, "keyup   sym=0x%X text='%s' shift=%d\n", key, Fl::event_text(),
+				(get_key(FL_Shift_L) || get_key(FL_Shift_R)) ? 1 : 0);
+		if (!simulated)
+			vt_unshift_key(&key);
 		switch (key)
 		{
 		case FL_Escape:
@@ -4231,6 +4284,11 @@ int T100_Disp::handle(int event)
 
 		// Get the Key that was pressed
 		key = event_key();
+		if (vt_key_debug() && !simulated)
+			fprintf(stderr, "keydown sym=0x%X text='%s' shift=%d special=0x%08X\n", key, Fl::event_text(),
+				(get_key(FL_Shift_L) || get_key(FL_Shift_R)) ? 1 : 0, gSpecialKeys);
+		if (!simulated)
+			shiftedPunct = vt_unshift_key(&key);
 		switch (key)
 		{
 		case FL_Escape:
@@ -4345,6 +4403,8 @@ int T100_Disp::handle(int event)
 		default:
 			key &= 0x7F;
 			gKeyStates[key] = 1;
+			if (shiftedPunct)
+				gSpecialKeys &= ~MT_SHIFT;	// the host reported the shifted char: Shift is down
 			if (key == 0x20)
 			{
 				gSpecialKeys &= ~MT_SPACE;

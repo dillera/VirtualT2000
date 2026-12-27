@@ -73,6 +73,8 @@ typedef int 	(*event_key_t)(void);
 class T100_Disp : public Fl_Widget
 {
 public:
+	uchar			LcdByte(int driver, int idx) { return lcd[driver][idx]; }
+	uchar			LcdTopRow(int driver) { return top_row[driver]; }
 	T100_Disp(int x, int y, int w, int h);
 	~T100_Disp();
 

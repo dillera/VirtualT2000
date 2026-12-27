@@ -102,6 +102,30 @@ FILE*				gTraceFileFd;
 VTDis				gTraceDis;
 char				gTelnetCR;
 std::string			gLineTerm = "\n";
+
+#ifndef WIN32
+#include <unistd.h>
+#endif
+
+/*
+=======================================================
+remote_wait:  Pause the remote-control (socket) thread.
+
+The socket interface runs on its own thread and only
+needs to yield while the emulation thread completes a
+keystroke, single step, etc.  Fl::wait() must only be
+called from the main GUI thread (AppKit aborts the
+process otherwise on macOS), so sleep instead.
+=======================================================
+*/
+static void remote_wait(double seconds)
+{
+#ifdef WIN32
+	Fl::wait(seconds);
+#else
+	usleep((useconds_t) (seconds * 1000000.0));
+#endif
+}
 std::string			gOk = "Ok> ";
 std::string			gParamError = "Parameter Error\nOk >";
 std::string			gTelnetCmd;
@@ -192,6 +216,7 @@ std::string cmd_help(ServerSocket& sock)
 	sock << "  reset" << gLineTerm;
 	sock << "  run" << gLineTerm;
 	sock << "  screen_dump(sd)" << gLineTerm;
+	sock << "  lcd_dump  (240x64 pixels as # and .)" << gLineTerm;
 	sock << "  set_break(sb) address [main opt mplan ram ram2 ram3 read write]" << gLineTerm;
 	sock << "  speed [2.4 friendly max]" << gLineTerm;
 	sock << "  status" << gLineTerm;
@@ -741,7 +766,7 @@ std::string cmd_step(ServerSocket& sock, std::string& args)
 		unlock_remote();
 
 		while (gSingleStep)
-			Fl::wait(0.001);
+			remote_wait(0.001);
 	}
 	
 	return gOk;
@@ -825,7 +850,7 @@ std::string cmd_step_over(ServerSocket& sock, std::string& args)
 
 			// Wait for the processor to stop again
 			while (!gStopped)
-				Fl::wait(0.001);
+				remote_wait(0.001);
 
 //			gRemoteBreak[addr] = saveBrk;
 			gStepOverBreak = 0;
@@ -839,7 +864,7 @@ std::string cmd_step_over(ServerSocket& sock, std::string& args)
 
 			// Wait for single step to complete
 			while (gSingleStep)
-				Fl::wait(0.001);
+				remote_wait(0.001);
 		}
 	}
 	
@@ -1675,10 +1700,10 @@ std::string cmd_list_break(ServerSocket& sock, std::string& args)
 void key_delay(void)
 {
 	while (gSimKey != 0)
-		Fl::wait(0.001);
+		remote_wait(0.001);
 
 	while (gDelayUpdateKeys)
-		Fl::wait(0.001);
+		remote_wait(0.001);
 }
 /*
 =======================================================
@@ -2034,7 +2059,7 @@ std::string cmd_model(ServerSocket& sock, std::string& args)
 	else
 		return gParamError;
 
-	Fl::wait(0.25);
+	remote_wait(0.25);
 	return gOk;
 }
 
@@ -2534,6 +2559,34 @@ Trace command:  Enables instruction tracing for all or
 				specific address ranges.
 =======================================================
 */
+/*
+=======================================================
+lcd_dump: the LCD's pixels, 64 lines of 240 '#' / '.',
+read from the emulated controllers (graphics included).
+=======================================================
+*/
+#include "display.h"
+extern T100_Disp *gpDisp;
+extern "C" uchar lcd[10][256];   /* io.c: the controllers' RAM */
+std::string cmd_lcd_dump(ServerSocket& sock, std::string& args)
+{
+	char line[244];
+	for (int y = 0; y < 64; y++)
+	{
+		for (int x = 0; x < 240; x++)
+		{
+			int driver = x / 50 + (y >= 32 ? 5 : 0);
+			int row = ((y & 31) >> 3);
+			row = (row + gpDisp->LcdTopRow(driver)) & 3;
+			uchar v = lcd[driver][row * 64 + x % 50];
+			line[x] = (v >> (y & 7)) & 1 ? '#' : '.';
+		}
+		line[240] = 0;
+		sock << line << gLineTerm;
+	}
+	return "";
+}
+
 std::string cmd_screen_dump(ServerSocket& sock, std::string& args)
 {
 	int				lines, col, line, first_line = 0;
@@ -3153,6 +3206,8 @@ std::string process_command(ServerSocket& sock, char *sockdata, int len,
 	else if ((cmd_word == "debug_isr") || (cmd_word == "isr"))
 		ret = cmd_debug_isr(sock, args);
 
+	else if (cmd_word == "lcd_dump")
+		ret = cmd_lcd_dump(sock, args);
 	else if ((cmd_word == "screen_dump") || (cmd_word == "sd"))
 		ret = cmd_screen_dump(sock, args);
 
@@ -3336,6 +3391,11 @@ void* console_control(void* pArg)
 		// Get next character
 		int ch = fgetc(stdin);
 
+		// stdin closed (e.g. launched with </dev/null): stop reading the
+		// console instead of spinning forever on EOF.
+		if (ch == EOF)
+			break;
+
 		// Validate command length
 		if (cmdLen < sizeof(cmdLine)-1)
 		{
@@ -3444,7 +3504,7 @@ void deinit_remote(void)
 	{
 		if (gSocket.socketOpened == FALSE)
 			break;
-		Fl::wait(.01);
+		remote_wait(.01);
 	}
 }
 
@@ -3768,13 +3828,26 @@ void remote_process_console_input(void)
 	int						ch;
 	static	char			cmdLine[256];
 	static	unsigned int	cmdLen = 0;
+	static	int				consoleEof = 0;
 	std::string  			ret;
+
+	// Once stdin has hit EOF there is nothing more to read; bail out
+	// immediately so the caller doesn't spin printing errors.
+	if (consoleEof)
+		return;
 
 	// Get the character from the console
 	while (1)
 	{
 		// Get next character
 		ch = fgetc(stdin);
+
+		// stdin closed (e.g. launched with </dev/null)
+		if (ch == EOF)
+		{
+			consoleEof = 1;
+			return;
+		}
 
 		// Validate command length
 		if (cmdLen < sizeof(cmdLine)-1)
